@@ -1,0 +1,1546 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0b0d10" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="IronLog" />
+  <title>IronLog PWA — Séance</title>
+  <style>
+    :root {
+      --bg-app: #090c10;
+      --bg-surface: #11161d;
+      --bg-surface-2: #161c25;
+      --bg-surface-3: #1f2733;
+      --border: #242d3d;
+      --border-strong: #334155;
+      --text-main: #f3f5f8;
+      --text-muted: #9aa4b4;
+      --text-dim: #6c7688;
+      --accent: #3b82f6;
+      --accent-soft: rgba(59, 130, 246, 0.16);
+      --success: #22c55e;
+      --success-soft: rgba(34, 197, 94, 0.16);
+      --warning: #f59e0b;
+      --warning-soft: rgba(245, 158, 11, 0.16);
+      --danger: #ef4444;
+      --danger-soft: rgba(239, 68, 68, 0.16);
+      --radius-sm: 10px;
+      --radius-md: 14px;
+      --radius-lg: 18px;
+      --nav-height: 68px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      margin: 0; padding: 0; background: var(--bg-app); color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-size: 15px; line-height: 1.45; min-height: 100vh; overflow-x: hidden;
+    }
+
+    button, input, select, textarea { font-family: inherit; color: inherit; }
+
+    button {
+      cursor: pointer; border: 1px solid var(--border); background: var(--bg-surface-2);
+      border-radius: var(--radius-sm); transition: transform 0.08s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+    button:active { transform: scale(0.98); }
+
+    input, select, textarea {
+      background: var(--bg-surface); border: 1px solid var(--border); border-radius: var(--radius-sm);
+      padding: 9px 11px; font-size: 14px; width: 100%;
+    }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent); }
+
+    .no-scrollbar { scrollbar-width: none; -ms-overflow-style: none; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+
+    .app-shell { max-width: 780px; margin: 0 auto; padding: 14px 14px calc(var(--nav-height) + 28px); }
+    .top-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+    .brand-title { font-size: 18px; font-weight: 700; letter-spacing: -0.02em; display: flex; align-items: center; gap: 8px; }
+    .brand-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 12px var(--accent); }
+
+    .card { background: var(--bg-surface); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 14px; margin-bottom: 12px; }
+    .card-compact { padding: 10px 12px; }
+    .card-title { font-size: 16px; font-weight: 700; margin: 0; }
+    .muted { color: var(--text-muted); font-size: 13px; }
+    .dim { color: var(--text-dim); font-size: 11.5px; letter-spacing: 0.03em; }
+
+    .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 650; padding: 10px 14px; min-height: 40px; }
+    .btn-success { background: rgba(16, 185, 129, 0.22); border-color: rgba(16, 185, 129, 0.55); color: #6ee7b7; font-weight: 650; }
+    .btn-danger { background: var(--danger-soft); border-color: rgba(239, 68, 68, 0.45); color: #fca5a5; font-weight: 650; }
+    .btn-ghost { background: var(--bg-surface-2); border-color: var(--border); color: var(--text-muted); padding: 7px 10px; font-size: 13px; }
+    .btn-sm { padding: 6px 10px; font-size: 12.5px; min-height: 34px; }
+
+    .badge { display: inline-flex; align-items: center; justify-content: center; gap: 5px; padding: 3px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 650; border: 1px solid var(--border); background: var(--bg-surface-2); color: var(--text-muted); }
+    .badge-amber { background: var(--warning-soft); border-color: rgba(245, 158, 11, 0.45); color: #fcd34d; }
+    .badge-blue { background: var(--accent-soft); border-color: rgba(59, 130, 246, 0.5); color: #93c5fd; }
+
+    .time-field {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: var(--bg-surface-2); border: 1px solid var(--border);
+      border-radius: var(--radius-sm); padding: 3px 7px; height: 34px;
+    }
+    .time-field span { font-size: 11.5px; font-weight: 700; color: var(--text-muted); }
+    .time-field input {
+      width: 58px; padding: 2px 4px; min-height: 26px; font-size: 13px; font-weight: 700;
+      text-align: center; background: var(--bg-surface); border-radius: 7px;
+    }
+
+    .session-actions-col { display: flex; flex-direction: column; gap: 6px; align-items: stretch; min-width: 108px; }
+    .session-name-edit { display: inline-flex; align-items: center; gap: 6px; margin-top: 2px; }
+    .session-name-btn { background: transparent; border: none; padding: 2px 4px; font-size: 16px; font-weight: 700; text-align: left; display: inline-flex; align-items: center; gap: 6px; }
+    .session-name-btn:hover { color: #93c5fd; }
+    .session-name-input { padding: 5px 8px; font-size: 15px; font-weight: 700; min-height: 34px; max-width: 240px; }
+
+    .strip-cal-scroll {
+      display: flex; gap: 6px; overflow-x: auto; padding: 3px;
+      -webkit-overflow-scrolling: touch; touch-action: pan-x; cursor: grab; user-select: none;
+    }
+    .strip-cal-scroll.dragging { cursor: grabbing; }
+    .day-pill {
+      flex: 0 0 calc((100% - 36px) / 7); min-width: 54px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 7px 4px; border-radius: 10px; background: var(--bg-surface-2); border: 1px solid var(--border); min-height: 52px;
+    }
+    .day-pill.done { background: var(--success-soft); border-color: rgba(34, 197, 94, 0.55); color: #bbf7d0; }
+    .day-pill.selected { border-color: var(--accent); outline: 2px solid var(--accent); outline-offset: 0; }
+    .day-name { font-size: 10.5px; text-transform: uppercase; color: var(--text-muted); }
+    .day-pill.done .day-name { color: #86efac; }
+    .day-num { font-size: 14px; font-weight: 700; margin-top: 2px; }
+
+    .day-session-note {
+      margin-top: 8px; padding: 8px 10px; border-radius: 8px; background: var(--bg-surface-2);
+      border-left: 3px solid var(--success); font-size: 12.5px; color: var(--text-muted);
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; user-select: none; cursor: pointer;
+    }
+
+    .month-grid-head { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin-bottom: 6px; text-align: center; }
+    .month-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
+    .month-cell {
+      min-height: 44px; border-radius: 9px; background: var(--bg-surface-2); border: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 650;
+    }
+    .month-cell.empty { background: transparent; border-color: transparent; cursor: default; }
+    .month-cell.done { background: var(--success-soft); border-color: rgba(34, 197, 94, 0.55); color: #bbf7d0; }
+    .month-cell.selected { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+    .cal-day-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
+    .cal-day-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 10px 12px; border-radius: var(--radius-sm); background: var(--bg-surface-2);
+      border: 1px solid var(--border); user-select: none; cursor: pointer;
+    }
+    .cal-day-row:hover { border-color: var(--border-strong); }
+    .cal-day-name { font-weight: 700; font-size: 14px; }
+    .cal-day-dur { font-size: 12px; color: var(--text-muted); }
+    .cal-add-box { border-top: 1px solid var(--border); padding-top: 10px; margin-top: 10px; display: flex; flex-direction: column; gap: 8px; }
+
+    .muscle-tabs-wrap { display: flex; align-items: center; gap: 6px; margin-bottom: 10px; }
+    .muscle-arrow {
+      flex: 0 0 30px; height: 68px; border-radius: var(--radius-sm);
+      background: var(--bg-surface-2); border: 1px solid var(--border);
+      color: var(--text-muted); font-size: 16px; font-weight: 700;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .muscle-tabs-h {
+      flex: 1; display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px;
+      -webkit-overflow-scrolling: touch; touch-action: pan-x; cursor: grab;
+    }
+    .muscle-tabs-h.dragging { cursor: grabbing; user-select: none; }
+    .muscle-tab-btn {
+      flex: 0 0 92px; padding: 8px 6px; border-radius: var(--radius-sm);
+      background: var(--bg-surface-2); border: 1px solid var(--border);
+      display: flex; flex-direction: column; align-items: center; gap: 4px;
+      font-size: 10.5px; font-weight: 700; color: var(--text-muted); text-transform: uppercase;
+    }
+    .muscle-tab-btn.active { border-color: var(--accent); background: var(--accent-soft); color: #93c5fd; }
+
+    .muscle-dropdown-list { display: flex; flex-direction: column; gap: 6px; max-height: 50vh; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+    .muscle-exo-item {
+      width: 100%; padding: 10px 12px; border-radius: var(--radius-sm);
+      background: var(--bg-surface-2); border: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; text-align: left;
+    }
+    .muscle-exo-item.selected { border-color: var(--accent); background: var(--accent-soft); }
+    .muscle-exo-left { display: flex; align-items: center; gap: 10px; }
+    .muscle-svg { width: 28px; height: 36px; flex: 0 0 auto; }
+
+    .session-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; border-radius: var(--radius-sm); background: var(--bg-surface-2); border: 1px solid var(--border); margin-bottom: 8px; }
+    .session-row-main { flex: 1; text-align: left; background: transparent; border: none; padding: 0; }
+    .session-row-title { font-weight: 650; font-size: 14.5px; }
+
+    .exo-pill-bar { display: flex; align-items: center; gap: 7px; overflow-x: auto; padding-bottom: 4px; margin-top: 10px; -webkit-overflow-scrolling: touch; }
+    .exo-pill { flex: 0 0 auto; padding: 7px 12px; border-radius: 999px; font-size: 12.5px; font-weight: 600; background: var(--bg-surface-2); border: 1px solid var(--border); color: var(--text-muted); }
+    .exo-pill.current { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .exo-pill-add { flex: 0 0 auto; padding: 6px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; background: transparent; border: 1px dashed var(--border-strong); color: var(--text-muted); }
+
+    .rest-clock { background: var(--bg-surface); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 13px 14px; margin-bottom: 12px; }
+    .rest-clock.alert-zero { background: rgba(245, 158, 11, 0.16); border-color: var(--warning); box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.25); }
+    .rest-clock.overtime { background: rgba(239, 68, 68, 0.14); border-color: rgba(239, 68, 68, 0.65); }
+    .rest-center-row { margin-top: 10px; display: flex; justify-content: center; align-items: center; }
+    .rest-digits-btn {
+      background: transparent; border: none; padding: 2px 12px;
+      font-size: clamp(42px, 11vw, 58px); line-height: 1.05;
+      font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: -0.03em;
+    }
+    .rest-digits-btn:hover { color: #93c5fd; }
+    .rest-editor { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--border); display: flex; flex-direction: column; gap: 8px; }
+    .rest-presets { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; }
+    .rest-custom-row { display: grid; grid-template-columns: 1fr 1fr auto; gap: 6px; align-items: center; }
+
+    .set-card { background: var(--bg-surface-2); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 10px; margin-bottom: 8px; }
+    .set-card.warmup { background: rgba(245, 158, 11, 0.06); border-color: rgba(245, 158, 11, 0.45); }
+    .set-card.completed { background: rgba(34, 197, 94, 0.08); border-color: rgba(34, 197, 94, 0.4); }
+    .set-card-grid { display: grid; grid-template-columns: 38px 1fr 1fr auto; gap: 8px; align-items: center; }
+    .set-type-toggle { min-width: 36px; height: 36px; padding: 0 6px; font-weight: 700; font-size: 12px; border-radius: 10px; }
+    .field-label-mini { display: block; font-size: 10px; font-weight: 700; letter-spacing: 0.05em; color: var(--text-dim); margin-bottom: 3px; text-transform: uppercase; }
+    .set-input-big { padding: 9px 10px; font-size: 15px; font-weight: 700; min-height: 42px; background: var(--bg-surface); }
+    .check-btn-lg { width: 44px; height: 42px; display: inline-flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 700; background: var(--bg-surface); }
+    .check-btn-lg.checked { background: var(--success); border-color: var(--success); color: #06210f; }
+
+    .row-flex { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .row-between { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .stat-box { background: var(--bg-surface-2); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 10px 12px; }
+    .stat-val { font-size: 18px; font-weight: 700; margin-top: 2px; }
+
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; height: var(--nav-height);
+      background: rgba(17, 22, 29, 0.96); backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border); display: grid; grid-template-columns: repeat(5, 1fr); z-index: 40;
+    }
+    .nav-btn { background: transparent; border: none; border-radius: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: var(--text-dim); font-size: 11px; font-weight: 600; }
+    .nav-btn.active { color: var(--accent); }
+    .nav-icon { font-size: 17px; line-height: 1; }
+
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.72); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 60; }
+    .modal-backdrop-top { z-index: 75; }
+    .modal-card { background: var(--bg-surface); border: 1px solid var(--border-strong); border-radius: var(--radius-lg); padding: 16px; width: 100%; max-width: 560px; max-height: 85vh; overflow-y: auto; }
+    .modal-compact { max-width: 430px; }
+
+    @media (max-width: 480px) {
+      .set-card-grid { grid-template-columns: 34px 1fr 1fr auto; gap: 6px; }
+      .check-btn-lg { width: 38px; height: 38px; }
+    }
+  </style>
+</head>
+<body>
+  <div id="app"></div>
+
+  <script>
+    const DB_NAME = "ironlog_pwa_db";
+    const DB_VERSION = 1;
+    const STORE_NAME = "kv_store";
+    const STATE_KEY = "app_state_v1";
+
+    const StorageRepository = (() => {
+      let memoryFallback = null;
+      function openDb() {
+        return new Promise((resolve, reject) => {
+          if (!("indexedDB" in window)) return reject(new Error("IndexedDB indisponible"));
+          const req = indexedDB.open(DB_NAME, DB_VERSION);
+          req.onupgradeneeded = () => {
+            const db = req.result;
+            if (!db.objectStoreNames.contains(STORE_NAME)) db.createObjectStore(STORE_NAME);
+          };
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => reject(req.error);
+        });
+      }
+      async function loadState() {
+        try {
+          const db = await openDb();
+          return await new Promise((resolve, reject) => {
+            const tx = db.transaction(STORE_NAME, "readonly");
+            const req = tx.objectStore(STORE_NAME).get(STATE_KEY);
+            req.onsuccess = () => resolve(req.result || null);
+            req.onerror = () => reject(req.error);
+          });
+        } catch { return memoryFallback; }
+      }
+      async function saveState(state) {
+        memoryFallback = JSON.parse(JSON.stringify(state));
+        try {
+          const db = await openDb();
+          await new Promise((resolve, reject) => {
+            const tx = db.transaction(STORE_NAME, "readwrite");
+            const req = tx.objectStore(STORE_NAME).put(state, STATE_KEY);
+            req.onsuccess = () => resolve();
+            req.onerror = () => reject(req.error);
+          });
+        } catch {}
+      }
+      return { loadState, saveState };
+    })();
+
+    function toIsoDate(d = new Date()) {
+      const copy = new Date(d);
+      copy.setMinutes(copy.getMinutes() - copy.getTimezoneOffset());
+      return copy.toISOString().slice(0, 10);
+    }
+    function toShortDate(iso) {
+      if (!iso || iso.length < 10) return iso || "";
+      const [, m, d] = iso.split("-");
+      return `${d}/${m}`;
+    }
+    function formatMinutesLabel(sec) {
+      const n = Number(sec) || 0;
+      if (n <= 0) return "Non renseignée";
+      return `${Math.max(1, Math.round(n / 60))} min`;
+    }
+    function daysAgoIso(n) {
+      const d = new Date();
+      d.setDate(d.getDate() - n);
+      return toIsoDate(d);
+    }
+    function escapeHtml(str) {
+      return String(str || "").replace(/[&<>"']/g, (m) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
+    }
+
+    function renderMusclePictogram(muscle) {
+      const m = (muscle || "").toLowerCase();
+      const isBack = m.includes("dos") || m.includes("ischio");
+      const chest = m.includes("pectoraux") ? "#3b82f6" : "#334155";
+      const back = m.includes("dos") ? "#3b82f6" : "#334155";
+      const shoulders = m.includes("épaule") ? "#3b82f6" : "#334155";
+      const arms = m.includes("biceps") || m.includes("triceps") ? "#3b82f6" : "#334155";
+      const quads = m.includes("quadriceps") ? "#3b82f6" : "#334155";
+      const hamstrings = m.includes("ischio") || m.includes("fessier") ? "#3b82f6" : "#334155";
+
+      if (isBack) {
+        return `
+          <svg class="muscle-svg" viewBox="0 0 36 48" aria-hidden="true">
+            <circle cx="18" cy="7" r="4" fill="#475569" />
+            <path d="M9 14 Q18 11 27 14 L25 26 L11 26 Z" fill="${back}" />
+            <rect x="4" y="15" width="4.5" height="13" rx="2" fill="${arms}" />
+            <rect x="27.5" y="15" width="4.5" height="13" rx="2" fill="${arms}" />
+            <rect x="11" y="27" width="6" height="17" rx="2.5" fill="${hamstrings}" />
+            <rect x="19" y="27" width="6" height="17" rx="2.5" fill="${hamstrings}" />
+          </svg>
+        `;
+      }
+      return `
+        <svg class="muscle-svg" viewBox="0 0 36 48" aria-hidden="true">
+          <circle cx="18" cy="7" r="4" fill="#475569" />
+          <circle cx="10" cy="14" r="3.2" fill="${shoulders}" />
+          <circle cx="26" cy="14" r="3.2" fill="${shoulders}" />
+          <rect x="11" y="13" width="6.5" height="9" rx="2" fill="${chest}" />
+          <rect x="18.5" y="13" width="6.5" height="9" rx="2" fill="${chest}" />
+          <rect x="4" y="17" width="4.5" height="12" rx="2" fill="${arms}" />
+          <rect x="27.5" y="17" width="4.5" height="12" rx="2" fill="${arms}" />
+          <rect x="11" y="27" width="6" height="17" rx="2.5" fill="${quads}" />
+          <rect x="19" y="27" width="6" height="17" rx="2.5" fill="${quads}" />
+        </svg>
+      `;
+    }
+
+    function createGymExercisesCatalog() {
+      return [
+        { id: "ex-pec-plat-barre", name: "Développé couché barre (Milieu)", primaryMuscle: "Pectoraux", defaultRestSec: 150 },
+        { id: "ex-pec-plat-halteres", name: "Développé couché haltères (Milieu)", primaryMuscle: "Pectoraux", defaultRestSec: 120 },
+        { id: "ex-pec-incline-barre", name: "Développé incliné barre (Haut)", primaryMuscle: "Pectoraux", defaultRestSec: 150 },
+        { id: "ex-pec-incline-halteres", name: "Développé incliné haltères (Haut)", primaryMuscle: "Pectoraux", defaultRestSec: 120 },
+        { id: "ex-pec-incline-machine", name: "Convergent incliné machine (Haut)", primaryMuscle: "Pectoraux", defaultRestSec: 120 },
+        { id: "ex-pec-decline-barre", name: "Développé décliné barre (Bas)", primaryMuscle: "Pectoraux", defaultRestSec: 150 },
+        { id: "ex-pec-decline-halteres", name: "Développé décliné haltères (Bas)", primaryMuscle: "Pectoraux", defaultRestSec: 120 },
+        { id: "ex-pec-dips", name: "Dips pectoraux lestés (Bas)", primaryMuscle: "Pectoraux", defaultRestSec: 120 },
+        { id: "ex-pec-ecarte-halteres", name: "Écarté couché haltères (Intérieur)", primaryMuscle: "Pectoraux", defaultRestSec: 90 },
+        { id: "ex-pec-ecarte-incline", name: "Écarté incliné haltères (Haut/Int.)", primaryMuscle: "Pectoraux", defaultRestSec: 90 },
+        { id: "ex-pec-butterfly", name: "Butterfly / Pec deck (Isolation)", primaryMuscle: "Pectoraux", defaultRestSec: 90 },
+        { id: "ex-pec-poulie-vis", name: "Vis-à-vis poulie haute (Bas)", primaryMuscle: "Pectoraux", defaultRestSec: 90 },
+        { id: "ex-pec-poulie-basse", name: "Poulie basse relevé (Haut)", primaryMuscle: "Pectoraux", defaultRestSec: 90 },
+        { id: "ex-dos-row-barre", name: "Rowing barre buste penché", primaryMuscle: "Dos", defaultRestSec: 120 },
+        { id: "ex-dos-row-haltere", name: "Rowing unilatéral haltère", primaryMuscle: "Dos", defaultRestSec: 120 },
+        { id: "ex-dos-tirage-vert", name: "Tirage vertical poulie haute", primaryMuscle: "Dos", defaultRestSec: 120 },
+        { id: "ex-dos-tirage-horiz", name: "Tirage horizontal poulie", primaryMuscle: "Dos", defaultRestSec: 120 },
+        { id: "ex-dos-tractions", name: "Tractions pronation", primaryMuscle: "Dos", defaultRestSec: 150 },
+        { id: "ex-dos-pullover", name: "Pull-over poulie haute", primaryMuscle: "Dos", defaultRestSec: 90 },
+        { id: "ex-ep-militaire-barre", name: "Développé militaire barre", primaryMuscle: "Épaules", defaultRestSec: 150 },
+        { id: "ex-ep-militaire-halteres", name: "Développé militaire haltères", primaryMuscle: "Épaules", defaultRestSec: 120 },
+        { id: "ex-ep-elev-lat", name: "Élévations latérales haltères", primaryMuscle: "Épaules", defaultRestSec: 90 },
+        { id: "ex-ep-elev-poulie", name: "Élévations latérales poulie", primaryMuscle: "Épaules", defaultRestSec: 90 },
+        { id: "ex-ep-oiseau", name: "Oiseau / Reverse pec deck", primaryMuscle: "Épaules", defaultRestSec: 90 },
+        { id: "ex-bi-barre", name: "Curl barre droite / EZ", primaryMuscle: "Biceps", defaultRestSec: 90 },
+        { id: "ex-bi-incline", name: "Curl incliné haltères", primaryMuscle: "Biceps", defaultRestSec: 90 },
+        { id: "ex-bi-marteau", name: "Curl marteau", primaryMuscle: "Biceps", defaultRestSec: 90 },
+        { id: "ex-tri-poulie", name: "Extension triceps poulie corde", primaryMuscle: "Triceps", defaultRestSec: 90 },
+        { id: "ex-tri-barre-front", name: "Barre au front (Skullcrusher)", primaryMuscle: "Triceps", defaultRestSec: 120 },
+        { id: "ex-quad-squat", name: "Squat barre nuque", primaryMuscle: "Quadriceps", defaultRestSec: 180 },
+        { id: "ex-quad-presse", name: "Presse à cuisses", primaryMuscle: "Quadriceps", defaultRestSec: 150 },
+        { id: "ex-quad-extension", name: "Leg extension", primaryMuscle: "Quadriceps", defaultRestSec: 90 },
+        { id: "ex-ischio-rdl", name: "Soulevé de terre roumain", primaryMuscle: "Ischio-jambiers", defaultRestSec: 150 },
+        { id: "ex-ischio-curl", name: "Leg curl allongé / assis", primaryMuscle: "Ischio-jambiers", defaultRestSec: 90 },
+        { id: "ex-fess-hipthrust", name: "Hip thrust barre", primaryMuscle: "Fessiers", defaultRestSec: 150 },
+        { id: "ex-mollets-debout", name: "Extensions mollets machine", primaryMuscle: "Mollets", defaultRestSec: 90 },
+        { id: "ex-abdos-crunch", name: "Crunch poulie haute", primaryMuscle: "Abdos", defaultRestSec: 75 }
+      ];
+    }
+
+    function createInitialState() {
+      return {
+        activeTab: "seance",
+        selectedCalendarDate: toIsoDate(),
+        monthModalDate: null,
+        calendarModalDate: null,
+        showCalendarAddForm: false,
+        calendarAddMode: "custom",
+        calendarSelectedProgramSessionId: "",
+        calendarDraftName: "",
+        showMusclePickerModal: false,
+        musclePickerTarget: "calendar_session",
+        activeMuscleTab: "Pectoraux",
+        calendarPickedExerciseIds: [],
+        inlineConfirmDeleteId: null,
+        confirmDeleteHistoryId: null,
+        confirmCancelWorkout: false,
+        editingSessionName: false,
+        showRestEditor: false,
+        recapData: null,
+        showFreeBuilder: false,
+        freeSessionName: "Séance libre",
+        freeSelectedExerciseIds: [],
+        exercises: createGymExercisesCatalog(),
+        programs: [
+          {
+            id: "prog-upper-lower",
+            name: "Upper / Lower",
+            sessions: [
+              {
+                id: "sess-upper-a",
+                name: "Upper A",
+                items: [
+                  { id: "i1", exerciseId: "ex-pec-plat-barre", restSec: 150, sets: [{ isWarmup: true, weight: 40, reps: 10 }, { isWarmup: false, weight: 80, reps: 8 }] },
+                  { id: "i2", exerciseId: "ex-dos-row-barre", restSec: 120, sets: [{ isWarmup: false, weight: 70, reps: 9 }] }
+                ]
+              },
+              {
+                id: "sess-lower-a",
+                name: "Lower A",
+                items: [
+                  { id: "i3", exerciseId: "ex-quad-squat", restSec: 180, sets: [{ isWarmup: false, weight: 100, reps: 6 }] }
+                ]
+              }
+            ]
+          }
+        ],
+        history: [
+          { id: "hist-1", date: daysAgoIso(2), sessionName: "Upper A", durationSec: 3420, restTakenSec: 1200, plannedExercisesCount: 2, completedExercisesCount: 2, exercises: [] }
+        ],
+        activeWorkout: null,
+        restTimer: { durationSec: 150, running: false, endTimestamp: null, accumulatedRestSec: 0 }
+      };
+    }
+
+    let appState = createInitialState();
+    let lastTapCalendarIso = "";
+    let lastTapCalendarTime = 0;
+    let lastTapHistoryRowId = "";
+    let lastTapHistoryRowTime = 0;
+    let longPressTimer = null;
+    let longPressTriggered = false;
+    let needsCenterTodayOnNextRender = true;
+
+    function sanitizeTransientState(st) {
+      return {
+        ...st,
+        activeWorkout: null,
+        monthModalDate: null,
+        calendarModalDate: null,
+        showCalendarAddForm: false,
+        showMusclePickerModal: false,
+        showFreeBuilder: false,
+        inlineConfirmDeleteId: null,
+        confirmDeleteHistoryId: null,
+        confirmCancelWorkout: false,
+        editingSessionName: false,
+        showRestEditor: false,
+        restTimer: {
+          ...(st.restTimer || { durationSec: 150, accumulatedRestSec: 0 }),
+          running: false,
+          endTimestamp: null
+        }
+      };
+    }
+
+    function persist() { StorageRepository.saveState(sanitizeTransientState(appState)); }
+
+    function formatDuration(sec) {
+      const s = Math.max(0, Math.floor(sec || 0));
+      const h = Math.floor(s / 3600);
+      const m = Math.floor((s % 3600) / 60);
+      const r = s % 60;
+      return h > 0 ? `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}:${String(r).padStart(2, "0")}` : `${String(m).padStart(2, "0")}:${String(r).padStart(2, "0")}`;
+    }
+
+    function formatClockSigned(signedSec) {
+      if (signedSec >= 0) {
+        const c = Math.ceil(signedSec);
+        return `${String(Math.floor(c / 60)).padStart(2, "0")}:${String(c % 60).padStart(2, "0")}`;
+      }
+      const o = Math.floor(Math.abs(signedSec));
+      return `+${String(Math.floor(o / 60)).padStart(2, "0")}:${String(o % 60).padStart(2, "0")}`;
+    }
+
+    function getRestSignedSeconds() {
+      const rt = appState.restTimer;
+      return (!rt.running || !rt.endTimestamp) ? rt.durationSec : (rt.endTimestamp - Date.now()) / 1000;
+    }
+
+    function restoreRestTimerToInitial(exo) {
+      const rt = appState.restTimer;
+      const targetSec = Math.max(0, Number(exo?.restSec ?? rt.durationSec ?? 120) || 120);
+      rt.running = false;
+      rt.endTimestamp = null;
+      rt.durationSec = targetSec;
+      appState.showRestEditor = false;
+    }
+
+    function getLastPerformanceForExercise(exerciseId) {
+      for (let i = appState.history.length - 1; i >= 0; i--) {
+        const sess = appState.history[i];
+        const found = (sess.exercises || []).find((e) => e.exerciseId === exerciseId);
+        if (found && Array.isArray(found.sets) && found.sets.length > 0) {
+          return found.sets.map((s) => ({
+            isWarmup: Boolean(s.isWarmup),
+            weight: Number(s.weight) || 0,
+            reps: Number(s.reps) || 0
+          }));
+        }
+      }
+      return null;
+    }
+
+    function buildSetsForExercise(exerciseId, templateSets) {
+      const prevSets = getLastPerformanceForExercise(exerciseId);
+      if (Array.isArray(templateSets) && templateSets.length > 0) {
+        return templateSets.map((s, idx) => {
+          const prev = prevSets && prevSets[idx] ? prevSets[idx] : null;
+          return {
+            isWarmup: Boolean(s.isWarmup),
+            weight: prev ? prev.weight : (s.weight ?? 0),
+            reps: prev ? prev.reps : (s.reps ?? 8),
+            completed: false
+          };
+        });
+      }
+      if (prevSets && prevSets.length > 0) {
+        return prevSets.map((s) => ({ isWarmup: s.isWarmup, weight: s.weight, reps: s.reps, completed: false }));
+      }
+      return [{ isWarmup: false, weight: 0, reps: 0, completed: false }];
+    }
+
+    function getAllProgramSessions() {
+      const list = [];
+      (appState.programs || []).forEach((p) => (p.sessions || []).forEach((s) => list.push({ ...s, programName: p.name })));
+      return list;
+    }
+
+    function startSessionFromTemplate(templateSession) {
+      const items = (templateSession.items || []).map((it, idx) => {
+        const ex = appState.exercises.find((e) => e.id === it.exerciseId) || { id: it.exerciseId, name: "Exercice", primaryMuscle: "Autre" };
+        return {
+          uid: `wexo-${Date.now()}-${idx}`,
+          exerciseId: ex.id,
+          exerciseName: ex.name,
+          primaryMuscle: ex.primaryMuscle,
+          restSec: it.restSec || ex.defaultRestSec || 120,
+          sets: buildSetsForExercise(ex.id, it.sets)
+        };
+      });
+      appState.activeWorkout = {
+        sessionId: templateSession.id || `custom-${Date.now()}`,
+        sessionName: templateSession.name || "Séance",
+        startedAt: Date.now(),
+        hideTimer: false,
+        currentExerciseIndex: 0,
+        items
+      };
+      appState.confirmCancelWorkout = false;
+      appState.editingSessionName = false;
+      appState.showRestEditor = false;
+      appState.restTimer.durationSec = items[0]?.restSec || 150;
+      appState.restTimer.running = false;
+      appState.restTimer.endTimestamp = null;
+      appState.restTimer.accumulatedRestSec = 0;
+      appState.recapData = null;
+      appState.monthModalDate = null;
+      appState.calendarModalDate = null;
+      appState.showCalendarAddForm = false;
+      appState.showMusclePickerModal = false;
+      persist();
+      render();
+    }
+
+    function openMusclePickerForFreeSession() {
+      const name = (document.getElementById("free-session-name")?.value || appState.freeSessionName || "Séance libre").trim();
+      const muscles = [...new Set((appState.exercises || []).map((e) => e.primaryMuscle || "Autre"))];
+      appState.freeSessionName = name || "Séance libre";
+      appState.musclePickerTarget = "free_session";
+      appState.activeMuscleTab = muscles[0] || "Pectoraux";
+      appState.calendarPickedExerciseIds = [];
+      appState.showMusclePickerModal = true;
+      persist();
+      render();
+    }
+
+    function cancelActiveWorkoutConfirmed() {
+      appState.activeWorkout = null;
+      appState.confirmCancelWorkout = false;
+      appState.editingSessionName = false;
+      appState.showRestEditor = false;
+      appState.restTimer.running = false;
+      appState.restTimer.endTimestamp = null;
+      persist();
+      render();
+    }
+
+    function startRestTimer(seconds) {
+      const dur = Math.max(5, Number(seconds) || appState.restTimer.durationSec || 120);
+      appState.restTimer.durationSec = dur;
+      appState.restTimer.running = true;
+      appState.restTimer.endTimestamp = Date.now() + dur * 1000;
+      appState.showRestEditor = false;
+      persist();
+      render();
+    }
+
+    function stopRestTimer() {
+      const rt = appState.restTimer;
+      if (rt.running && rt.endTimestamp) {
+        const elapsed = Math.max(0, Math.round(rt.durationSec - Math.max(0, (rt.endTimestamp - Date.now()) / 1000)));
+        rt.accumulatedRestSec = (rt.accumulatedRestSec || 0) + elapsed;
+      }
+      rt.running = false;
+      rt.endTimestamp = null;
+      persist();
+      render();
+    }
+
+    function adjustRestSeconds(deltaSec) {
+      const rt = appState.restTimer;
+      let nextSec = rt.durationSec;
+      if (rt.running && rt.endTimestamp) {
+        rt.endTimestamp = Math.max(Date.now() - 599000, rt.endTimestamp + deltaSec * 1000);
+        nextSec = Math.max(0, Math.round((rt.endTimestamp - Date.now()) / 1000));
+      } else {
+        nextSec = Math.max(0, (rt.durationSec || 0) + deltaSec);
+        rt.durationSec = nextSec;
+      }
+      const aw = appState.activeWorkout;
+      const curExo = aw?.items?.[aw.currentExerciseIndex];
+      if (curExo) curExo.restSec = nextSec;
+      persist();
+      render();
+    }
+
+    function setExerciseRestPreset(seconds) {
+      const sec = Math.max(0, Number(seconds) || 0);
+      const rt = appState.restTimer;
+      const aw = appState.activeWorkout;
+      const curExo = aw?.items?.[aw.currentExerciseIndex];
+      if (curExo) curExo.restSec = sec;
+      rt.durationSec = sec;
+      if (rt.running) {
+        rt.endTimestamp = Date.now() + sec * 1000;
+      }
+      persist();
+      render();
+    }
+
+    function applyCustomRestFromEditor() {
+      const minVal = Math.max(0, Number(document.getElementById("rest-custom-min")?.value) || 0);
+      const secVal = Math.max(0, Number(document.getElementById("rest-custom-sec")?.value) || 0);
+      setExerciseRestPreset(minVal * 60 + secVal);
+    }
+
+    function finishActiveWorkout() {
+      const aw = appState.activeWorkout;
+      if (!aw) return;
+      if (appState.restTimer.running) stopRestTimer();
+      const existingIdx = appState.history.findIndex((h) => h.id === aw.sessionId);
+      const existing = existingIdx !== -1 ? appState.history[existingIdx] : null;
+      const entryDate = existing ? existing.date : toIsoDate();
+      const isPastDay = entryDate < toIsoDate();
+
+      let durationSec = 0;
+      if (aw.hideTimer) {
+        durationSec = aw.manualDurationMin ? aw.manualDurationMin * 60 : (existing?.durationSec || 0);
+      } else if (isPastDay) {
+        durationSec = existing?.durationSec || 0;
+      } else {
+        durationSec = Math.max(10, Math.round((Date.now() - aw.startedAt) / 1000));
+      }
+
+      const completedExercisesCount = aw.items.filter((it) => it.sets.some((s) => s.completed)).length;
+      const entry = {
+        id: existing ? aw.sessionId : `hist-${Date.now()}`,
+        date: entryDate,
+        sessionName: aw.sessionName,
+        durationSec,
+        restTakenSec: appState.restTimer.accumulatedRestSec || 0,
+        plannedExercisesCount: aw.items.length,
+        completedExercisesCount,
+        exercises: aw.items
+      };
+      if (existingIdx !== -1) appState.history[existingIdx] = entry;
+      else appState.history.push(entry);
+      appState.selectedCalendarDate = entry.date;
+      appState.recapData = { sessionName: aw.sessionName, durationSec, restTakenSec: entry.restTakenSec, completedExercisesCount, plannedExercisesCount: aw.items.length };
+      appState.activeWorkout = null;
+      appState.confirmCancelWorkout = false;
+      appState.editingSessionName = false;
+      appState.showRestEditor = false;
+      persist();
+      render();
+    }
+
+    function reopenHistorySessionAsWorkout(historyId) {
+      const hist = appState.history.find((h) => h.id === historyId);
+      if (!hist) return;
+      const isPastDay = hist.date < toIsoDate();
+      const items = (hist.exercises || []).length
+        ? hist.exercises
+        : [{ uid: `r-${Date.now()}`, exerciseId: "ex-pec-plat-barre", exerciseName: "Développé couché barre (Milieu)", primaryMuscle: "Pectoraux", restSec: 120, sets: buildSetsForExercise("ex-pec-plat-barre", null) }];
+
+      appState.activeWorkout = {
+        sessionId: hist.id,
+        sessionName: hist.sessionName,
+        startedAt: Date.now() - (hist.durationSec || 0) * 1000,
+        hideTimer: isPastDay,
+        manualDurationMin: Math.round((hist.durationSec || 0) / 60),
+        currentExerciseIndex: 0,
+        items
+      };
+      appState.confirmCancelWorkout = false;
+      appState.editingSessionName = false;
+      appState.showRestEditor = false;
+      appState.restTimer.durationSec = items[0]?.restSec || 120;
+      appState.restTimer.running = false;
+      appState.restTimer.endTimestamp = null;
+      appState.restTimer.accumulatedRestSec = hist.restTakenSec || 0;
+      appState.monthModalDate = null;
+      appState.calendarModalDate = null;
+      appState.showCalendarAddForm = false;
+      appState.showMusclePickerModal = false;
+      appState.inlineConfirmDeleteId = null;
+      appState.recapData = null;
+      appState.activeTab = "seance";
+      persist();
+      render();
+    }
+
+    function deleteHistorySessionConfirmed(historyId) {
+      appState.history = appState.history.filter((h) => h.id !== historyId);
+      appState.inlineConfirmDeleteId = null;
+      appState.confirmDeleteHistoryId = null;
+      persist();
+      render();
+    }
+
+    function addProgramSessionOnCalendarDay() {
+      const dateIso = appState.calendarModalDate || appState.selectedCalendarDate;
+      const all = getAllProgramSessions();
+      const chosen = all.find((s) => s.id === appState.calendarSelectedProgramSessionId) || all[0];
+      if (!dateIso || !chosen) return;
+      const items = (chosen.items || []).map((it, idx) => {
+        const ex = appState.exercises.find((e) => e.id === it.exerciseId) || { id: it.exerciseId, name: "Exercice", primaryMuscle: "Autre" };
+        return { uid: `prog-${Date.now()}-${idx}`, exerciseId: ex.id, exerciseName: ex.name, primaryMuscle: ex.primaryMuscle, restSec: it.restSec || 120, sets: buildSetsForExercise(ex.id, it.sets) };
+      });
+      const histId = `hist-${Date.now()}`;
+      appState.history.push({ id: histId, date: dateIso, sessionName: chosen.name, durationSec: 0, restTakenSec: 0, plannedExercisesCount: items.length, completedExercisesCount: 0, exercises: items });
+      appState.selectedCalendarDate = dateIso;
+      appState.calendarModalDate = null;
+      appState.showCalendarAddForm = false;
+      appState.confirmCancelWorkout = false;
+      appState.editingSessionName = false;
+      appState.activeWorkout = { sessionId: histId, sessionName: chosen.name, startedAt: Date.now(), hideTimer: true, manualDurationMin: 0, currentExerciseIndex: 0, items };
+      persist();
+      render();
+    }
+
+    function openMusclePickerForCalendarSession() {
+      const name = (document.getElementById("cal-add-name")?.value || appState.calendarDraftName || "").trim();
+      if (!name) return;
+      const muscles = [...new Set((appState.exercises || []).map((e) => e.primaryMuscle || "Autre"))];
+      appState.calendarDraftName = name;
+      appState.musclePickerTarget = "calendar_session";
+      appState.activeMuscleTab = muscles[0] || "Pectoraux";
+      appState.calendarPickedExerciseIds = [];
+      appState.showMusclePickerModal = true;
+      render();
+    }
+
+    function openMusclePickerForActiveWorkout() {
+      if (!appState.activeWorkout) return;
+      const muscles = [...new Set((appState.exercises || []).map((e) => e.primaryMuscle || "Autre"))];
+      appState.musclePickerTarget = "active_workout";
+      appState.activeMuscleTab = muscles[0] || "Pectoraux";
+      appState.calendarPickedExerciseIds = [];
+      appState.showMusclePickerModal = true;
+      render();
+    }
+
+    function confirmMusclePickedSession() {
+      const picked = (appState.calendarPickedExerciseIds || []).map((id) => appState.exercises.find((e) => e.id === id)).filter(Boolean);
+
+      if (appState.musclePickerTarget === "free_session") {
+        const chosen = picked.length ? picked : [appState.exercises[0]].filter(Boolean);
+        const items = chosen.map((ex, idx) => ({
+          uid: `free-${Date.now()}-${idx}`,
+          exerciseId: ex.id,
+          exerciseName: ex.name,
+          primaryMuscle: ex.primaryMuscle,
+          restSec: ex.defaultRestSec || 120,
+          sets: buildSetsForExercise(ex.id, null)
+        }));
+        appState.activeWorkout = { sessionId: `free-${Date.now()}`, sessionName: (appState.freeSessionName || "Séance libre").trim(), startedAt: Date.now(), hideTimer: false, currentExerciseIndex: 0, items };
+        appState.restTimer.durationSec = items[0]?.restSec || 120;
+        appState.showFreeBuilder = false;
+        appState.freeSelectedExerciseIds = [];
+        appState.showMusclePickerModal = false;
+        appState.calendarPickedExerciseIds = [];
+        appState.confirmCancelWorkout = false;
+        appState.editingSessionName = false;
+        appState.showRestEditor = false;
+        appState.recapData = null;
+        persist();
+        render();
+        return;
+      }
+
+      if (appState.musclePickerTarget === "active_workout" && appState.activeWorkout) {
+        const aw = appState.activeWorkout;
+        const added = picked.map((ex, idx) => ({
+          uid: `add-${ex.id}-${Date.now()}-${idx}`,
+          exerciseId: ex.id,
+          exerciseName: ex.name,
+          primaryMuscle: ex.primaryMuscle,
+          restSec: ex.defaultRestSec || 120,
+          sets: buildSetsForExercise(ex.id, null)
+        }));
+        if (added.length) {
+          const prevLen = aw.items.length;
+          aw.items.push(...added);
+          aw.currentExerciseIndex = prevLen;
+          appState.restTimer.durationSec = added[0].restSec || 120;
+        }
+        appState.showMusclePickerModal = false;
+        appState.calendarPickedExerciseIds = [];
+        persist();
+        render();
+        return;
+      }
+
+      const dateIso = appState.calendarModalDate || appState.selectedCalendarDate;
+      const name = (appState.calendarDraftName || "Séance").trim();
+      const items = (picked.length ? picked : [appState.exercises[0]]).filter(Boolean).map((ex, idx) => ({
+        uid: `p-${ex.id}-${Date.now()}-${idx}`,
+        exerciseId: ex.id,
+        exerciseName: ex.name,
+        primaryMuscle: ex.primaryMuscle,
+        restSec: ex.defaultRestSec || 120,
+        sets: buildSetsForExercise(ex.id, null)
+      }));
+      const histId = `hist-${Date.now()}`;
+      appState.history.push({ id: histId, date: dateIso, sessionName: name, durationSec: 0, restTakenSec: 0, plannedExercisesCount: items.length, completedExercisesCount: 0, exercises: items });
+      appState.selectedCalendarDate = dateIso;
+      appState.showMusclePickerModal = false;
+      appState.monthModalDate = null;
+      appState.calendarModalDate = null;
+      appState.showCalendarAddForm = false;
+      appState.confirmCancelWorkout = false;
+      appState.editingSessionName = false;
+      appState.showRestEditor = false;
+      appState.calendarDraftName = "";
+      appState.calendarPickedExerciseIds = [];
+      appState.activeWorkout = { sessionId: histId, sessionName: name, startedAt: Date.now(), hideTimer: true, manualDurationMin: 0, currentExerciseIndex: 0, items };
+      persist();
+      render();
+    }
+
+    function renderCalendarStripBeforeWorkout() {
+      const todayIso = toIsoDate();
+      const days = [];
+      for (let offset = -15; offset <= 11; offset++) {
+        const d = new Date();
+        d.setDate(d.getDate() + offset);
+        const iso = toIsoDate(d);
+        const sessionsOnDay = appState.history.filter((h) => h.date === iso);
+        days.push({ iso, dayName: d.toLocaleDateString("fr-FR", { weekday: "short" }).replace(".", ""), dayNum: d.getDate(), isDone: sessionsOnDay.length > 0 });
+      }
+      const sessionsForSelected = appState.history.filter((h) => h.date === appState.selectedCalendarDate);
+      const latestSessionOnDay = sessionsForSelected[sessionsForSelected.length - 1] || null;
+
+      return `
+        <div class="card card-compact" oncontextmenu="event.preventDefault(); openMonthModal('${appState.selectedCalendarDate}');">
+          <div class="strip-cal-scroll no-scrollbar" id="stripCalScroll">
+            ${days.map((d) => {
+              const isSelected = appState.selectedCalendarDate === d.iso || (!appState.selectedCalendarDate && d.iso === todayIso);
+              return `
+                <button
+                  type="button"
+                  data-iso="${d.iso}"
+                  class="day-pill ${d.isDone ? "done" : ""} ${isSelected ? "selected" : ""}"
+                  onpointerdown="startCalendarLongPress('${d.iso}')"
+                  onpointerup="cancelCalendarLongPress()"
+                  onpointercancel="cancelCalendarLongPress()"
+                  onpointerleave="cancelCalendarLongPress()"
+                  onclick="handleCalendarDayClick('${d.iso}')"
+                  ondblclick="openCalendarDayModal('${d.iso}')"
+                >
+                  <span class="day-name">${d.dayName}</span>
+                  <span class="day-num">${d.dayNum}</span>
+                </button>
+              `;
+            }).join("")}
+          </div>
+          <div
+            class="day-session-note"
+            title="Double-clique pour le jour • Maintiens appuyé pour le mois"
+            onpointerdown="startCalendarLongPress('${appState.selectedCalendarDate}')"
+            onpointerup="cancelCalendarLongPress()"
+            onpointercancel="cancelCalendarLongPress()"
+            onpointerleave="cancelCalendarLongPress()"
+            onclick="handleCalendarDayClick('${appState.selectedCalendarDate}')"
+            ondblclick="openCalendarDayModal('${appState.selectedCalendarDate}')"
+          >
+            <span>${latestSessionOnDay ? `<strong>${toShortDate(appState.selectedCalendarDate)}</strong> — ${sessionsForSelected.map((s) => escapeHtml(s.sessionName)).join(" • ")}` : `${toShortDate(appState.selectedCalendarDate)} — Aucune séance`}</span>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderMonthModal() {
+      if (!appState.monthModalDate) return "";
+      const [yStr, mStr] = appState.monthModalDate.split("-");
+      const year = Number(yStr) || new Date().getFullYear();
+      const monthIdx = (Number(mStr) || (new Date().getMonth() + 1)) - 1;
+      const firstDay = new Date(year, monthIdx, 1);
+      const lastDay = new Date(year, monthIdx + 1, 0);
+      const offset = (firstDay.getDay() + 6) % 7;
+      const monthLabel = firstDay.toLocaleDateString("fr-FR", { month: "long", year: "numeric" });
+      const weekLabels = ["Lun", "Mar", "Mer", "Jeu", "Ven", "Sam", "Dim"];
+
+      const cells = [];
+      for (let i = 0; i < offset; i++) cells.push('<div class="month-cell empty"></div>');
+      for (let day = 1; day <= lastDay.getDate(); day++) {
+        const iso = `${year}-${String(monthIdx + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+        const hasSession = appState.history.some((h) => h.date === iso);
+        const isSel = appState.selectedCalendarDate === iso;
+        cells.push(`<button type="button" class="month-cell ${hasSession ? "done" : ""} ${isSel ? "selected" : ""}" onclick="selectMonthDay('${iso}')">${day}</button>`);
+      }
+
+      return `
+        <div class="modal-backdrop" onclick="closeMonthModal()">
+          <div class="modal-card modal-compact" onclick="event.stopPropagation()">
+            <div class="row-between" style="margin-bottom:10px;">
+              <h3 class="card-title" style="text-transform:capitalize;">${escapeHtml(monthLabel)}</h3>
+              <div class="row-flex">
+                <button type="button" class="btn-ghost btn-sm" onclick="shiftMonthModal(-1)">‹</button>
+                <button type="button" class="btn-ghost btn-sm" onclick="shiftMonthModal(1)">›</button>
+                <button type="button" class="btn-ghost btn-sm" onclick="closeMonthModal()">✕</button>
+              </div>
+            </div>
+            <div class="month-grid-head">
+              ${weekLabels.map((l) => `<span class="dim">${l}</span>`).join("")}
+            </div>
+            <div class="month-grid">${cells.join("")}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderCalendarDayModal() {
+      if (!appState.calendarModalDate) return "";
+      const iso = appState.calendarModalDate;
+      const sessions = appState.history.filter((h) => h.date === iso);
+      const allProg = getAllProgramSessions();
+      const selectedProgId = appState.calendarSelectedProgramSessionId || (allProg[0]?.id || "");
+
+      return `
+        <div class="modal-backdrop" onclick="closeCalendarDayModal()">
+          <div class="modal-card modal-compact" onclick="event.stopPropagation()">
+            <div class="row-between" style="margin-bottom:10px;">
+              <h3 class="card-title">${toShortDate(iso)}</h3>
+              <button type="button" class="btn-ghost btn-sm" onclick="closeCalendarDayModal()">✕</button>
+            </div>
+            <div class="cal-day-list">
+              ${sessions.length ? sessions.map((s) => {
+                const isConfirm = appState.inlineConfirmDeleteId === s.id;
+                return `
+                  <div class="cal-day-row" title="Double-clique pour reprendre la séance" onclick="handleHistoryRowClick('${s.id}')" ondblclick="reopenHistorySessionAsWorkout('${s.id}')">
+                    <div>
+                      <div class="cal-day-name">${escapeHtml(s.sessionName)}</div>
+                      <div class="cal-day-dur">${formatMinutesLabel(s.durationSec)}</div>
+                    </div>
+                    <div class="row-flex" onclick="event.stopPropagation()">
+                      <button type="button" class="btn-sm badge-blue" onclick="reopenHistorySessionAsWorkout('${s.id}')">Reprendre</button>
+                      ${isConfirm ? `<button type="button" class="btn-sm btn-danger" onclick="deleteHistorySessionConfirmed('${s.id}')">Confirmer</button>` : `<button type="button" class="btn-sm btn-danger" onclick="askInlineDeleteHistory('${s.id}')">🗑</button>`}
+                    </div>
+                  </div>
+                `;
+              }).join("") : `<div class="muted" style="text-align:center;padding:10px 4px;">Aucune séance ce jour-là.</div>`}
+            </div>
+            <button type="button" class="btn-primary" style="width:100%;" onclick="toggleCalendarAddForm()">${appState.showCalendarAddForm ? "Fermer l'ajout" : "+ Ajouter une séance"}</button>
+            ${appState.showCalendarAddForm ? `
+              <div class="cal-add-box">
+                <div class="row-flex">
+                  <button type="button" class="btn-sm ${appState.calendarAddMode === "program" ? "badge-blue" : "btn-ghost"}" onclick="setCalendarAddMode('program')">Programme enregistré</button>
+                  <button type="button" class="btn-sm ${appState.calendarAddMode === "custom" ? "badge-blue" : "btn-ghost"}" onclick="setCalendarAddMode('custom')">Séance libre</button>
+                </div>
+                ${appState.calendarAddMode === "program" ? `
+                  <select onchange="appState.calendarSelectedProgramSessionId = this.value; persist();">
+                    ${allProg.map((ps) => `<option value="${ps.id}" ${ps.id === selectedProgId ? "selected" : ""}>${escapeHtml(ps.name)}</option>`).join("")}
+                  </select>
+                  <div class="row-flex" style="justify-content:flex-end;">
+                    <button type="button" class="btn-ghost btn-sm" onclick="toggleCalendarAddForm()">Annuler</button>
+                    <button type="button" class="btn-primary btn-sm" onclick="addProgramSessionOnCalendarDay()">Valider</button>
+                  </div>
+                ` : `
+                  <input id="cal-add-name" type="text" placeholder="Nom (ex. Push)" value="${escapeHtml(appState.calendarDraftName || "")}" oninput="appState.calendarDraftName = this.value; persist();" />
+                  <div class="row-flex" style="justify-content:flex-end;">
+                    <button type="button" class="btn-ghost btn-sm" onclick="toggleCalendarAddForm()">Annuler</button>
+                    <button type="button" class="btn-primary btn-sm" onclick="openMusclePickerForCalendarSession()">Valider</button>
+                  </div>
+                `}
+              </div>
+            ` : ""}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderMusclePickerModal() {
+      if (!appState.showMusclePickerModal) return "";
+      const grouped = {};
+      (appState.exercises || []).forEach((ex) => {
+        const m = ex.primaryMuscle || "Autre";
+        if (!grouped[m]) grouped[m] = [];
+        grouped[m].push(ex);
+      });
+      const muscles = Object.keys(grouped);
+      const currentMuscle = muscles.includes(appState.activeMuscleTab) ? appState.activeMuscleTab : (muscles[0] || "");
+      const currentList = grouped[currentMuscle] || [];
+
+      return `
+        <div class="modal-backdrop modal-backdrop-top" onclick="closeMusclePickerModal()">
+          <div class="modal-card modal-compact" onclick="event.stopPropagation()">
+            <div class="row-between" style="margin-bottom:10px;">
+              <h3 class="card-title">Groupes musculaires</h3>
+              <button type="button" class="btn-ghost btn-sm" onclick="closeMusclePickerModal()">✕</button>
+            </div>
+
+            <div class="muscle-tabs-wrap">
+              <button type="button" class="muscle-arrow" onclick="scrollMuscleTabs(-180)" aria-label="Défiler à gauche">‹</button>
+              <div class="muscle-tabs-h no-scrollbar" id="muscleTabsH" role="tablist">
+                ${muscles.map((muscle) => {
+                  const count = (grouped[muscle] || []).filter((ex) => appState.calendarPickedExerciseIds.includes(ex.id)).length;
+                  const isActive = muscle === currentMuscle;
+                  return `
+                    <button type="button" class="muscle-tab-btn ${isActive ? "active" : ""}" onclick="selectMuscleTab('${escapeHtml(muscle)}')">
+                      ${renderMusclePictogram(muscle)}
+                      <span>${escapeHtml(muscle)}${count ? ` (${count})` : ""}</span>
+                    </button>
+                  `;
+                }).join("")}
+              </div>
+              <button type="button" class="muscle-arrow" onclick="scrollMuscleTabs(180)" aria-label="Défiler à droite">›</button>
+            </div>
+
+            <div class="muscle-dropdown-list no-scrollbar" id="muscleExoList">
+              ${currentList.map((ex) => {
+                const active = appState.calendarPickedExerciseIds.includes(ex.id);
+                return `
+                  <button type="button" class="muscle-exo-item ${active ? "selected" : ""}" onclick="togglePickedExercise('${ex.id}')">
+                    <div class="muscle-exo-left">
+                      ${renderMusclePictogram(ex.primaryMuscle)}
+                      <span class="cal-day-name">${escapeHtml(ex.name)}</span>
+                    </div>
+                    <span class="badge ${active ? "badge-blue" : ""}">${active ? "✓" : "+"}</span>
+                  </button>
+                `;
+              }).join("")}
+            </div>
+
+            <div class="row-between" style="margin-top:12px;">
+              <button type="button" class="btn-ghost btn-sm" onclick="closeMusclePickerModal()">Retour</button>
+              <button type="button" class="btn-primary btn-sm" onclick="confirmMusclePickedSession()">Enregistrer (${appState.calendarPickedExerciseIds.length})</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderRestTimerAboveExercises(curExo) {
+      const rt = appState.restTimer;
+      const signed = getRestSignedSeconds();
+      const isZeroAlert = rt.running && signed <= 0 && signed > -10;
+      const isOvertime = rt.running && signed <= -10;
+      const stateClass = isOvertime ? "overtime" : isZeroAlert ? "alert-zero" : "";
+      const exoRestSec = curExo ? (curExo.restSec ?? rt.durationSec) : rt.durationSec;
+      const editMin = Math.floor(exoRestSec / 60);
+      const editSec = exoRestSec % 60;
+
+      return `
+        <div class="rest-clock ${stateClass}">
+          <div class="row-between">
+            <div class="dim">REPOS • ${formatDuration(exoRestSec)}</div>
+            <div class="row-flex">
+              <button type="button" class="btn-sm" onclick="adjustRestSeconds(-15)">-15s</button>
+              <button type="button" class="btn-sm" onclick="adjustRestSeconds(15)">+15s</button>
+              ${rt.running ? `<button type="button" class="btn-sm btn-danger" onclick="stopRestTimer()">OFF</button>` : `<button type="button" class="btn-sm btn-primary" onclick="startRestTimer(${exoRestSec})">ON</button>`}
+            </div>
+          </div>
+          <div class="rest-center-row">
+            <button type="button" class="rest-digits-btn" id="rest-clock-digits" title="Cliquer pour régler le chrono" onclick="toggleRestEditor()">${formatClockSigned(signed)}</button>
+          </div>
+
+          ${
+            appState.showRestEditor
+              ? `
+            <div class="rest-editor">
+              <div class="rest-presets">
+                <button type="button" class="btn-sm ${exoRestSec === 60 ? "badge-blue" : "btn-ghost"}" onclick="setExerciseRestPreset(60)">1 min</button>
+                <button type="button" class="btn-sm ${exoRestSec === 90 ? "badge-blue" : "btn-ghost"}" onclick="setExerciseRestPreset(90)">1 min 30</button>
+                <button type="button" class="btn-sm ${exoRestSec === 120 ? "badge-blue" : "btn-ghost"}" onclick="setExerciseRestPreset(120)">2 min</button>
+              </div>
+              <div class="rest-custom-row">
+                <label class="time-field" style="width:100%;justify-content:space-between;"><span>Min</span><input id="rest-custom-min" type="number" min="0" max="20" value="${editMin}" /></label>
+                <label class="time-field" style="width:100%;justify-content:space-between;"><span>Sec</span><input id="rest-custom-sec" type="number" min="0" max="59" step="5" value="${editSec}" /></label>
+                <button type="button" class="btn-primary btn-sm" onclick="applyCustomRestFromEditor()">OK</button>
+              </div>
+            </div>
+          `
+              : ""
+          }
+        </div>
+      `;
+    }
+
+    function renderSeanceTab() {
+      if (appState.activeWorkout) {
+        const aw = appState.activeWorkout;
+        const elapsedSec = Math.floor((Date.now() - aw.startedAt) / 1000);
+        const curExo = aw.items[aw.currentExerciseIndex] || aw.items[0];
+        const isLast = aw.currentExerciseIndex >= aw.items.length - 1;
+        let warmCount = 0, workCount = 0;
+
+        return `
+          <div class="card">
+            <div class="row-between" style="align-items:flex-start;">
+              <div>
+                <div class="dim" style="color:#93c5fd;">${aw.hideTimer ? "SÉANCE AJOUTÉE" : "SÉANCE EN COURS"}</div>
+                ${
+                  appState.editingSessionName
+                    ? `
+                  <div class="session-name-edit">
+                    <input
+                      id="session-name-input"
+                      type="text"
+                      class="session-name-input"
+                      value="${escapeHtml(aw.sessionName)}"
+                      onkeydown="if(event.key==='Enter') saveSessionNameEdit();"
+                    />
+                    <button type="button" class="btn-primary btn-sm" onclick="saveSessionNameEdit()">OK</button>
+                  </div>
+                `
+                    : `
+                  <button type="button" class="session-name-btn" title="Modifier le nom de la séance" onclick="startSessionNameEdit()">
+                    <span>${escapeHtml(aw.sessionName)}</span>
+                    <span class="dim">✎</span>
+                  </button>
+                `
+                }
+              </div>
+              <div class="row-flex" style="align-items:flex-start;">
+                ${aw.hideTimer
+                  ? `<label class="time-field" title="Durée en minutes"><span>Temps</span><input type="number" min="0" value="${aw.manualDurationMin || ""}" onchange="appState.activeWorkout.manualDurationMin = Math.max(0, Number(this.value) || 0); persist();" /></label>`
+                  : `<span class="badge" id="workout-elapsed">${formatDuration(elapsedSec)}</span>`}
+                <div class="session-actions-col">
+                  ${appState.confirmCancelWorkout
+                    ? `<button type="button" class="btn-danger btn-sm" onclick="cancelActiveWorkoutConfirmed()">Confirmer</button>`
+                    : `<button type="button" class="btn-ghost btn-sm" style="color:#fca5a5;" onclick="setConfirmCancelWorkout(true)">Annuler</button>`}
+                  <button type="button" class="btn-success btn-sm" onclick="finishActiveWorkout()">Terminer</button>
+                </div>
+              </div>
+            </div>
+            <div class="exo-pill-bar no-scrollbar">
+              ${aw.items.map((it, idx) => `<button type="button" class="exo-pill ${idx === aw.currentExerciseIndex ? "current" : ""}" onclick="selectWorkoutExercise(${idx})">${idx + 1}. ${escapeHtml(it.exerciseName)}</button>`).join("")}
+              <button type="button" class="exo-pill-add" onclick="openMusclePickerForActiveWorkout()">+ Exo</button>
+            </div>
+          </div>
+          ${aw.hideTimer ? "" : renderRestTimerAboveExercises(curExo)}
+          ${curExo ? `
+            <div class="card">
+              <div class="row-between" style="margin-bottom:10px;">
+                <div class="row-flex">
+                  ${renderMusclePictogram(curExo.primaryMuscle)}
+                  <h3 class="card-title" style="margin:0;">${escapeHtml(curExo.exerciseName)}</h3>
+                </div>
+                <button type="button" class="btn-ghost btn-sm" onclick="openMusclePickerForActiveWorkout()">+ Exo</button>
+              </div>
+              ${curExo.sets.map((s, sIdx) => {
+                const badge = s.isWarmup ? `<button type="button" class="set-type-toggle badge-amber" onclick="toggleSetWarmup(${sIdx})">É${++warmCount}</button>` : `<button type="button" class="set-type-toggle badge" onclick="toggleSetWarmup(${sIdx})">${++workCount}</button>`;
+                return `
+                  <div class="set-card ${s.isWarmup ? "warmup" : ""} ${s.completed ? "completed" : ""}">
+                    <div class="set-card-grid">
+                      <div>${badge}</div>
+                      <div>
+                        <span class="field-label-mini">KG</span>
+                        <input
+                          id="set-weight-${sIdx}"
+                          type="number"
+                          step="0.5"
+                          class="set-input-big"
+                          value="${s.weight}"
+                          ondblclick="resetAndFocusSetField(${sIdx}, 'weight')"
+                          onchange="updateSetField(${sIdx}, 'weight', this.value)"
+                        />
+                      </div>
+                      <div>
+                        <span class="field-label-mini">REPS</span>
+                        <input
+                          id="set-reps-${sIdx}"
+                          type="number"
+                          class="set-input-big"
+                          value="${s.reps}"
+                          ondblclick="resetAndFocusSetField(${sIdx}, 'reps')"
+                          onchange="updateSetField(${sIdx}, 'reps', this.value)"
+                        />
+                      </div>
+                      <div class="row-flex" style="gap:4px;margin-top:14px;">
+                        <button type="button" class="check-btn-lg ${s.completed ? "checked" : ""}" onclick="toggleSetCompleted(${sIdx})">✓</button>
+                        ${curExo.sets.length > 1 ? `<button type="button" class="btn-ghost btn-sm" onclick="deleteSetAtIndex(${sIdx})">🗑</button>` : ""}
+                      </div>
+                    </div>
+                  </div>
+                `;
+              }).join("")}
+              <div class="grid-2" style="margin-top:10px;">
+                <button type="button" class="btn-ghost" onclick="addSetToCurrentExercise(false)">+ Série travail</button>
+                <button type="button" class="btn-ghost" onclick="addSetToCurrentExercise(true)">+ Échauffement</button>
+              </div>
+              <div style="margin-top:8px;">
+                ${isLast ? `<button type="button" class="btn-success" style="width:100%;min-height:44px;" onclick="finishActiveWorkout()">Terminer la séance</button>` : `<button type="button" class="btn-primary" style="width:100%;min-height:44px;" onclick="selectWorkoutExercise(${aw.currentExerciseIndex + 1})">Exercice suivant →</button>`}
+              </div>
+            </div>
+          ` : ""}
+        `;
+      }
+
+      let html = renderCalendarStripBeforeWorkout();
+      const programSessions = getAllProgramSessions();
+      html += `
+        <div class="card">
+          <div class="row-between" style="margin-bottom:10px;">
+            <h2 class="card-title">Séance</h2>
+            <button type="button" class="btn-primary btn-sm" onclick="toggleFreeBuilder()">${appState.showFreeBuilder ? "Fermer" : "+ Séance de A à Z"}</button>
+          </div>
+          ${appState.showFreeBuilder ? `
+            <div style="background:var(--bg-surface-2);border:1px solid var(--border);border-radius:var(--radius-md);padding:12px;margin-bottom:12px;">
+              <input id="free-session-name" type="text" placeholder="Nom de la séance" value="${escapeHtml(appState.freeSessionName)}" style="margin-bottom:8px;" oninput="appState.freeSessionName = this.value; persist();" />
+              <button type="button" class="btn-primary btn-sm" onclick="openMusclePickerForFreeSession()">Démarrer</button>
+            </div>
+          ` : ""}
+          ${programSessions.map((ps) => `
+            <div class="session-row">
+              <button type="button" class="session-row-main" onclick="startTemplateById('${ps.id}')">
+                <div class="session-row-title">${escapeHtml(ps.name)}</div>
+                <div class="dim">${escapeHtml(ps.programName)}</div>
+              </button>
+              <button type="button" class="btn-sm btn-primary" onclick="startTemplateById('${ps.id}')">Démarrer</button>
+            </div>
+          `).join("")}
+        </div>
+      `;
+
+      if (appState.recapData) {
+        const r = appState.recapData;
+        html += `
+          <div class="card" style="border-color:rgba(34,197,94,0.5);">
+            <div class="row-between"><h3 class="card-title">${escapeHtml(r.sessionName)}</h3><button type="button" class="btn-ghost btn-sm" onclick="closeRecap()">Fermer</button></div>
+            <div class="grid-2" style="margin-top:10px;">
+              <div class="stat-box"><div class="dim">Durée</div><div class="stat-val">${r.durationSec ? formatDuration(r.durationSec) : "—"}</div></div>
+              <div class="stat-box"><div class="dim">Exercices</div><div class="stat-val">${r.completedExercisesCount}/${r.plannedExercisesCount}</div></div>
+            </div>
+          </div>
+        `;
+      }
+      return html;
+    }
+
+    function renderConfirmDeleteModal() {
+      if (!appState.confirmDeleteHistoryId) return "";
+      const hist = appState.history.find((h) => h.id === appState.confirmDeleteHistoryId);
+      if (!hist) return "";
+      return `
+        <div class="modal-backdrop" onclick="cancelDeleteHistory()">
+          <div class="modal-card modal-compact" onclick="event.stopPropagation()">
+            <h3 class="card-title">Supprimer ${escapeHtml(hist.sessionName)} ?</h3>
+            <div class="row-between" style="margin-top:14px;">
+              <button type="button" class="btn-ghost" onclick="cancelDeleteHistory()">Annuler</button>
+              <button type="button" class="btn-danger" onclick="deleteHistorySessionConfirmed('${hist.id}')">Confirmer</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function bindDragScroll() {
+      const attach = (el, speed = 1.4) => {
+        if (!el) return;
+        let isDown = false, startX = 0, scrollLeft = 0, moved = false;
+        el.addEventListener("mousedown", (e) => {
+          isDown = true; moved = false; el.classList.add("dragging");
+          startX = e.pageX - el.offsetLeft; scrollLeft = el.scrollLeft;
+        });
+        window.addEventListener("mouseup", () => { isDown = false; el.classList.remove("dragging"); });
+        el.addEventListener("mousemove", (e) => {
+          if (!isDown) return;
+          const x = e.pageX - el.offsetLeft;
+          if (Math.abs(x - startX) > 4) moved = true;
+          el.scrollLeft = scrollLeft - (x - startX) * speed;
+        });
+        el.addEventListener("click", (e) => { if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; } }, true);
+      };
+      attach(document.getElementById("muscleTabsH"), 1.4);
+      attach(document.getElementById("stripCalScroll"), 1.2);
+    }
+
+    function centerCalendarOnSelectedDay() {
+      const calEl = document.getElementById("stripCalScroll");
+      if (!calEl) return;
+      const targetIso = appState.selectedCalendarDate || toIsoDate();
+      const activePill = calEl.querySelector(`.day-pill[data-iso="${targetIso}"]`);
+      if (!activePill) return;
+      const calRect = calEl.getBoundingClientRect();
+      const pillRect = activePill.getBoundingClientRect();
+      const delta = (pillRect.left - calRect.left) - (calEl.clientWidth - pillRect.width) / 2;
+      calEl.scrollLeft = Math.max(0, calEl.scrollLeft + delta);
+    }
+
+    function render(preservePickerScroll = false) {
+      const prevTabsScroll = preservePickerScroll ? (document.getElementById("muscleTabsH")?.scrollLeft || 0) : 0;
+      const prevListScroll = preservePickerScroll ? (document.getElementById("muscleExoList")?.scrollTop || 0) : 0;
+      const prevCalScroll = needsCenterTodayOnNextRender ? undefined : document.getElementById("stripCalScroll")?.scrollLeft;
+
+      const content = appState.activeTab === "seance" ? renderSeanceTab() : "";
+      document.getElementById("app").innerHTML = `
+        <div class="app-shell">
+          <div class="top-bar">
+            <div class="brand-title"><span class="brand-dot"></span><span>IronLog</span></div>
+            <span class="badge">PWA • Local</span>
+          </div>
+          ${content}
+        </div>
+        ${renderMonthModal()}
+        ${renderCalendarDayModal()}
+        ${renderMusclePickerModal()}
+        ${renderConfirmDeleteModal()}
+        <nav class="bottom-nav">
+          <button type="button" class="nav-btn ${appState.activeTab === "seance" ? "active" : ""}" onclick="switchTab('seance')"><span class="nav-icon">🏋️</span><span>Séance</span></button>
+          <button type="button" class="nav-btn ${appState.activeTab === "stats" ? "active" : ""}" onclick="switchTab('stats')"><span class="nav-icon">📈</span><span>Stats</span></button>
+          <button type="button" class="nav-btn ${appState.activeTab === "exercices" ? "active" : ""}" onclick="switchTab('exercices')"><span class="nav-icon">📚</span><span>Exercices</span></button>
+          <button type="button" class="nav-btn ${appState.activeTab === "programmes" ? "active" : ""}" onclick="switchTab('programmes')"><span class="nav-icon">🗓️</span><span>Programmes</span></button>
+          <button type="button" class="nav-btn ${appState.activeTab === "profil" ? "active" : ""}" onclick="switchTab('profil')"><span class="nav-icon">👤</span><span>Profil</span></button>
+        </nav>
+      `;
+      bindDragScroll();
+
+      const calEl = document.getElementById("stripCalScroll");
+      if (calEl) {
+        if (typeof prevCalScroll === "number") {
+          calEl.scrollLeft = prevCalScroll;
+        } else {
+          needsCenterTodayOnNextRender = false;
+          requestAnimationFrame(() => requestAnimationFrame(() => centerCalendarOnSelectedDay()));
+        }
+      }
+
+      if (preservePickerScroll) {
+        const tabsEl = document.getElementById("muscleTabsH");
+        const listEl = document.getElementById("muscleExoList");
+        if (tabsEl) tabsEl.scrollLeft = prevTabsScroll;
+        if (listEl) listEl.scrollTop = prevListScroll;
+      }
+    }
+
+    document.addEventListener("click", (e) => {
+      if (appState.confirmCancelWorkout && !e.target.closest(".session-actions-col")) {
+        appState.confirmCancelWorkout = false;
+        render();
+      }
+    });
+
+    window.addEventListener("load", () => {
+      appState.selectedCalendarDate = toIsoDate();
+      requestAnimationFrame(() => requestAnimationFrame(() => centerCalendarOnSelectedDay()));
+    });
+
+    window.switchTab = (tab) => {
+      appState.activeTab = tab;
+      if (tab === "seance") needsCenterTodayOnNextRender = true;
+      persist();
+      render();
+    };
+    window.startCalendarLongPress = (iso) => {
+      clearTimeout(longPressTimer);
+      longPressTriggered = false;
+      longPressTimer = setTimeout(() => {
+        longPressTriggered = true;
+        window.openMonthModal(iso);
+      }, 550);
+    };
+    window.cancelCalendarLongPress = () => { clearTimeout(longPressTimer); };
+    window.openMonthModal = (iso) => {
+      appState.selectedCalendarDate = iso;
+      appState.monthModalDate = iso.slice(0, 7);
+      render();
+    };
+    window.closeMonthModal = () => { appState.monthModalDate = null; render(); };
+    window.shiftMonthModal = (delta) => {
+      const [yStr, mStr] = (appState.monthModalDate || toIsoDate().slice(0, 7)).split("-");
+      const d = new Date(Number(yStr), Number(mStr) - 1 + delta, 1);
+      appState.monthModalDate = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+      render();
+    };
+    window.selectMonthDay = (iso) => {
+      appState.monthModalDate = null;
+      window.openCalendarDayModal(iso);
+    };
+    window.handleCalendarDayClick = (iso) => {
+      if (longPressTriggered) { longPressTriggered = false; return; }
+      const now = Date.now();
+      const isDouble = lastTapCalendarIso === iso && now - lastTapCalendarTime < 350;
+      lastTapCalendarIso = iso; lastTapCalendarTime = now;
+      appState.selectedCalendarDate = iso; persist();
+      if (isDouble) { lastTapCalendarIso = ""; window.openCalendarDayModal(iso); } else render();
+    };
+    window.handleHistoryRowClick = (id) => {
+      const now = Date.now();
+      const isDouble = lastTapHistoryRowId === id && now - lastTapHistoryRowTime < 350;
+      lastTapHistoryRowId = id; lastTapHistoryRowTime = now;
+      if (isDouble) { lastTapHistoryRowId = ""; reopenHistorySessionAsWorkout(id); }
+    };
+    window.openCalendarDayModal = (iso) => {
+      const firstProg = getAllProgramSessions()[0];
+      appState.selectedCalendarDate = iso; appState.calendarModalDate = iso;
+      appState.showCalendarAddForm = false; appState.calendarAddMode = "custom";
+      appState.calendarSelectedProgramSessionId = firstProg ? firstProg.id : "";
+      appState.inlineConfirmDeleteId = null; render();
+    };
+    window.closeCalendarDayModal = () => { appState.calendarModalDate = null; appState.showCalendarAddForm = false; appState.showMusclePickerModal = false; appState.inlineConfirmDeleteId = null; render(); };
+    window.toggleCalendarAddForm = () => { appState.showCalendarAddForm = !appState.showCalendarAddForm; render(); };
+    window.setCalendarAddMode = (m) => { appState.calendarAddMode = m; render(); };
+    window.addProgramSessionOnCalendarDay = addProgramSessionOnCalendarDay;
+    window.openMusclePickerForCalendarSession = openMusclePickerForCalendarSession;
+    window.openMusclePickerForActiveWorkout = openMusclePickerForActiveWorkout;
+    window.openMusclePickerForFreeSession = openMusclePickerForFreeSession;
+    window.closeMusclePickerModal = () => { appState.showMusclePickerModal = false; render(); };
+    window.selectMuscleTab = (muscle) => { appState.activeMuscleTab = muscle; render(true); };
+    window.scrollMuscleTabs = (delta) => { const el = document.getElementById("muscleTabsH"); if (el) el.scrollBy({ left: delta, behavior: "smooth" }); };
+    window.togglePickedExercise = (id) => {
+      const i = appState.calendarPickedExerciseIds.indexOf(id);
+      if (i === -1) appState.calendarPickedExerciseIds.push(id);
+      else appState.calendarPickedExerciseIds.splice(i, 1);
+      render(true);
+    };
+    window.confirmMusclePickedSession = confirmMusclePickedSession;
+    window.askInlineDeleteHistory = (id) => { appState.inlineConfirmDeleteId = id; render(); };
+    window.askDeleteHistory = (id) => { appState.confirmDeleteHistoryId = id; render(); };
+    window.cancelDeleteHistory = () => { appState.confirmDeleteHistoryId = null; render(); };
+    window.deleteHistorySessionConfirmed = deleteHistorySessionConfirmed;
+    window.reopenHistorySessionAsWorkout = reopenHistorySessionAsWorkout;
+    window.setConfirmCancelWorkout = (val) => { appState.confirmCancelWorkout = Boolean(val); render(); };
+    window.cancelActiveWorkoutConfirmed = cancelActiveWorkoutConfirmed;
+    window.startSessionNameEdit = () => {
+      if (!appState.activeWorkout) return;
+      appState.editingSessionName = true;
+      render();
+      setTimeout(() => {
+        const input = document.getElementById("session-name-input");
+        if (input) { input.focus(); input.select(); }
+      }, 0);
+    };
+    window.saveSessionNameEdit = () => {
+      if (!appState.activeWorkout) return;
+      const val = document.getElementById("session-name-input")?.value.trim();
+      if (val) {
+        appState.activeWorkout.sessionName = val;
+        const hist = appState.history.find((h) => h.id === appState.activeWorkout.sessionId);
+        if (hist) hist.sessionName = val;
+      }
+      appState.editingSessionName = false;
+      persist();
+      render();
+    };
+    window.startTemplateById = (id) => { const s = getAllProgramSessions().find((x) => x.id === id); if (s) startSessionFromTemplate(s); };
+    window.toggleFreeBuilder = () => { appState.showFreeBuilder = !appState.showFreeBuilder; render(); };
+    window.finishActiveWorkout = finishActiveWorkout;
+    window.closeRecap = () => { appState.recapData = null; persist(); render(); };
+    window.selectWorkoutExercise = (i) => {
+      const aw = appState.activeWorkout;
+      if (!aw) return;
+      aw.currentExerciseIndex = i;
+      appState.confirmCancelWorkout = false;
+      const item = aw.items[i];
+      if (item && typeof item.restSec === "number" && !appState.restTimer.running) {
+        appState.restTimer.durationSec = item.restSec;
+      }
+      persist();
+      render();
+    };
+    window.toggleSetWarmup = (i) => { const s = appState.activeWorkout.items[appState.activeWorkout.currentExerciseIndex].sets[i]; s.isWarmup = !s.isWarmup; persist(); render(); };
+    window.toggleSetCompleted = (i) => {
+      const exo = appState.activeWorkout.items[appState.activeWorkout.currentExerciseIndex];
+      const s = exo.sets[i];
+      s.completed = !s.completed;
+      if (s.completed) {
+        restoreRestTimerToInitial(exo);
+      }
+      persist();
+      render();
+    };
+    window.updateSetField = (i, f, v) => { const s = appState.activeWorkout.items[appState.activeWorkout.currentExerciseIndex].sets[i]; s[f] = Number(v) || 0; persist(); };
+    window.resetAndFocusSetField = (i, f) => {
+      const s = appState.activeWorkout.items[appState.activeWorkout.currentExerciseIndex].sets[i];
+      s[f] = 0; persist(); render();
+      setTimeout(() => {
+        const input = document.getElementById(f === "weight" ? `set-weight-${i}` : `set-reps-${i}`);
+        if (input) { input.focus(); input.select(); }
+      }, 0);
+    };
+    window.deleteSetAtIndex = (i) => { const sets = appState.activeWorkout.items[appState.activeWorkout.currentExerciseIndex].sets; if (sets.length > 1) { sets.splice(i, 1); persist(); render(); } };
+    window.addSetToCurrentExercise = (w) => { const sets = appState.activeWorkout.items[appState.activeWorkout.currentExerciseIndex].sets; const last = sets[sets.length - 1]; sets.push({ isWarmup: w, weight: last?.weight ?? 0, reps: last?.reps ?? 8, completed: false }); persist(); render(); };
+    window.toggleRestEditor = () => { appState.showRestEditor = !appState.showRestEditor; render(); };
+    window.setExerciseRestPreset = setExerciseRestPreset;
+    window.applyCustomRestFromEditor = applyCustomRestFromEditor;
+    window.startRestTimer = startRestTimer;
+    window.stopRestTimer = stopRestTimer;
+    window.adjustRestSeconds = adjustRestSeconds;
+
+    setInterval(() => {
+      const d = document.getElementById("rest-clock-digits");
+      if (d && appState.restTimer.running) d.textContent = formatClockSigned(getRestSignedSeconds());
+      const e = document.getElementById("workout-elapsed");
+      if (e && appState.activeWorkout && !appState.activeWorkout.hideTimer) {
+        e.textContent = formatDuration(Math.floor((Date.now() - appState.activeWorkout.startedAt) / 1000));
+      }
+    }, 500);
+
+    (async function init() {
+      const saved = await StorageRepository.loadState();
+      if (saved) appState = { ...createInitialState(), ...sanitizeTransientState(saved) };
+      appState.selectedCalendarDate = toIsoDate();
+      needsCenterTodayOnNextRender = true;
+      render();
+    })();
+  </script>
+</body>
+</html>
