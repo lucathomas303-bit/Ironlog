@@ -96,9 +96,16 @@
     .session-name-btn:hover { color: #93c5fd; }
     .session-name-input { padding: 5px 8px; font-size: 15px; font-weight: 700; min-height: 34px; max-width: 240px; }
 
+    .calendar-no-select,
+    .calendar-no-select * {
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
+    }
+
     .strip-cal-scroll {
       display: flex; gap: 6px; overflow-x: auto; padding: 3px;
-      -webkit-overflow-scrolling: touch; touch-action: pan-x; cursor: grab; user-select: none;
+      -webkit-overflow-scrolling: touch; touch-action: pan-x; cursor: grab;
     }
     .strip-cal-scroll.dragging { cursor: grabbing; }
     .day-pill {
@@ -107,6 +114,7 @@
       padding: 7px 4px; border-radius: 10px; background: var(--bg-surface-2); border: 1px solid var(--border); min-height: 52px;
     }
     .day-pill.done { background: var(--success-soft); border-color: rgba(34, 197, 94, 0.55); color: #bbf7d0; }
+    .day-pill.today { border-color: #f8fafc; outline: 2px solid #f8fafc; outline-offset: 0; }
     .day-pill.selected { border-color: var(--accent); outline: 2px solid var(--accent); outline-offset: 0; }
     .day-name { font-size: 10.5px; text-transform: uppercase; color: var(--text-muted); }
     .day-pill.done .day-name { color: #86efac; }
@@ -115,7 +123,7 @@
     .day-session-note {
       margin-top: 8px; padding: 8px 10px; border-radius: 8px; background: var(--bg-surface-2);
       border-left: 3px solid var(--success); font-size: 12.5px; color: var(--text-muted);
-      display: flex; align-items: center; justify-content: space-between; gap: 8px; user-select: none; cursor: pointer;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; cursor: pointer;
     }
 
     .month-grid-head { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin-bottom: 6px; text-align: center; }
@@ -126,6 +134,7 @@
     }
     .month-cell.empty { background: transparent; border-color: transparent; cursor: default; }
     .month-cell.done { background: var(--success-soft); border-color: rgba(34, 197, 94, 0.55); color: #bbf7d0; }
+    .month-cell.today { outline: 2px solid #f8fafc; outline-offset: 1px; }
     .month-cell.selected { outline: 2px solid var(--accent); outline-offset: 1px; }
 
     .cal-day-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
@@ -139,16 +148,11 @@
     .cal-day-dur { font-size: 12px; color: var(--text-muted); }
     .cal-add-box { border-top: 1px solid var(--border); padding-top: 10px; margin-top: 10px; display: flex; flex-direction: column; gap: 8px; }
 
-    .muscle-tabs-wrap { display: flex; align-items: center; gap: 6px; margin-bottom: 10px; }
-    .muscle-arrow {
-      flex: 0 0 30px; height: 68px; border-radius: var(--radius-sm);
-      background: var(--bg-surface-2); border: 1px solid var(--border);
-      color: var(--text-muted); font-size: 16px; font-weight: 700;
-      display: flex; align-items: center; justify-content: center;
-    }
+    .muscle-tabs-wrap { display: flex; align-items: center; margin-bottom: 10px; }
     .muscle-tabs-h {
-      flex: 1; display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px;
+      width: 100%; display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px;
       -webkit-overflow-scrolling: touch; touch-action: pan-x; cursor: grab;
+      -webkit-user-select: none; user-select: none;
     }
     .muscle-tabs-h.dragging { cursor: grabbing; user-select: none; }
     .muscle-tab-btn {
@@ -159,7 +163,22 @@
     }
     .muscle-tab-btn.active { border-color: var(--accent); background: var(--accent-soft); color: #93c5fd; }
 
-    .muscle-dropdown-list { display: flex; flex-direction: column; gap: 6px; max-height: 50vh; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+    .equip-subtabs {
+      display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 10px;
+      -webkit-overflow-scrolling: touch; touch-action: pan-x; cursor: grab;
+      -webkit-user-select: none; user-select: none;
+    }
+    .equip-subtabs.dragging { cursor: grabbing; user-select: none; }
+    .equip-subtab-btn {
+      flex: 0 0 auto; padding: 6px 12px; border-radius: 999px;
+      font-size: 12px; font-weight: 700; white-space: nowrap;
+      background: var(--bg-surface-2); border: 1px solid var(--border); color: var(--text-muted);
+    }
+    .equip-subtab-btn.active {
+      background: var(--accent-soft); border-color: var(--accent); color: #93c5fd;
+    }
+
+    .muscle-dropdown-list { display: flex; flex-direction: column; gap: 6px; max-height: 46vh; overflow-y: auto; -webkit-overflow-scrolling: touch; }
     .muscle-exo-item {
       width: 100%; padding: 10px 12px; border-radius: var(--radius-sm);
       background: var(--bg-surface-2); border: 1px solid var(--border);
@@ -167,16 +186,22 @@
     }
     .muscle-exo-item.selected { border-color: var(--accent); background: var(--accent-soft); }
     .muscle-exo-left { display: flex; align-items: center; gap: 10px; }
+    .muscle-exo-sub { font-size: 11.5px; color: var(--text-dim); margin-top: 2px; }
     .muscle-svg { width: 28px; height: 36px; flex: 0 0 auto; }
 
     .session-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; border-radius: var(--radius-sm); background: var(--bg-surface-2); border: 1px solid var(--border); margin-bottom: 8px; }
     .session-row-main { flex: 1; text-align: left; background: transparent; border: none; padding: 0; }
     .session-row-title { font-weight: 650; font-size: 14.5px; }
 
-    .exo-pill-bar { display: flex; align-items: center; gap: 7px; overflow-x: auto; padding-bottom: 4px; margin-top: 10px; -webkit-overflow-scrolling: touch; }
-    .exo-pill { flex: 0 0 auto; padding: 7px 12px; border-radius: 999px; font-size: 12.5px; font-weight: 600; background: var(--bg-surface-2); border: 1px solid var(--border); color: var(--text-muted); }
+    .exo-pill-bar {
+      display: flex; align-items: center; gap: 7px; overflow-x: auto; padding-bottom: 4px; margin-top: 10px;
+      -webkit-overflow-scrolling: touch; touch-action: pan-x; cursor: grab;
+      -webkit-user-select: none; user-select: none;
+    }
+    .exo-pill-bar.dragging { cursor: grabbing; user-select: none; }
+    .exo-pill { flex: 0 0 auto; padding: 7px 12px; border-radius: 999px; font-size: 12.5px; font-weight: 600; white-space: nowrap; background: var(--bg-surface-2); border: 1px solid var(--border); color: var(--text-muted); }
     .exo-pill.current { background: var(--accent); border-color: var(--accent); color: #fff; }
-    .exo-pill-add { flex: 0 0 auto; padding: 6px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; background: transparent; border: 1px dashed var(--border-strong); color: var(--text-muted); }
+    .exo-pill-add { flex: 0 0 auto; padding: 6px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; white-space: nowrap; background: transparent; border: 1px dashed var(--border-strong); color: var(--text-muted); }
 
     .rest-clock { background: var(--bg-surface); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 13px 14px; margin-bottom: 12px; }
     .rest-clock.alert-zero { background: rgba(245, 158, 11, 0.16); border-color: var(--warning); box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.25); }
@@ -186,11 +211,56 @@
       background: transparent; border: none; padding: 2px 12px;
       font-size: clamp(42px, 11vw, 58px); line-height: 1.05;
       font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: -0.03em;
+      -webkit-user-select: none; user-select: none;
     }
     .rest-digits-btn:hover { color: #93c5fd; }
     .rest-editor { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--border); display: flex; flex-direction: column; gap: 8px; }
-    .rest-presets { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; }
-    .rest-custom-row { display: grid; grid-template-columns: 1fr 1fr auto; gap: 6px; align-items: center; }
+    .rest-scrub-track {
+      position: relative;
+      height: 44px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-surface-2);
+      border: 1px solid var(--border-strong);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 12px;
+      cursor: ew-resize;
+      touch-action: none;
+      -webkit-user-select: none;
+      user-select: none;
+      overflow: hidden;
+    }
+    .rest-scrub-sign { font-size: 18px; font-weight: 800; color: var(--text-muted); pointer-events: none; z-index: 1; }
+    .rest-scrub-center { font-size: 12px; font-weight: 700; color: var(--text-dim); pointer-events: none; z-index: 1; }
+    .rest-scrub-thumb {
+      position: absolute;
+      top: 4px;
+      bottom: 4px;
+      width: 48px;
+      left: calc(50% - 24px);
+      border-radius: 8px;
+      background: var(--accent-soft);
+      border: 1px solid var(--accent);
+      pointer-events: none;
+      transition: transform 0.05s linear;
+    }
+
+    .prev-perf-line {
+      margin-top: 3px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+    .prev-perf-max {
+      color: #fcd34d;
+      font-weight: 650;
+    }
+    .exo-note-input {
+      margin-bottom: 10px;
+      padding: 7px 10px;
+      font-size: 12.5px;
+      background: var(--bg-surface-2);
+    }
 
     .set-card { background: var(--bg-surface-2); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 10px; margin-bottom: 8px; }
     .set-card.warmup { background: rgba(245, 158, 11, 0.06); border-color: rgba(245, 158, 11, 0.45); }
@@ -204,6 +274,7 @@
 
     .row-flex { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     .row-between { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
     .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
     .stat-box { background: var(--bg-surface-2); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 10px 12px; }
     .stat-val { font-size: 18px; font-weight: 700; margin-top: 2px; }
@@ -225,6 +296,7 @@
     @media (max-width: 480px) {
       .set-card-grid { grid-template-columns: 34px 1fr 1fr auto; gap: 6px; }
       .check-btn-lg { width: 38px; height: 38px; }
+      .grid-3 { grid-template-columns: 1fr; }
     }
   </style>
 </head>
@@ -236,6 +308,7 @@
     const DB_VERSION = 1;
     const STORE_NAME = "kv_store";
     const STATE_KEY = "app_state_v1";
+    const EQUIPMENT_CATEGORIES = ["Machine", "Poulie", "Barre", "Haltère", "Poids de corps"];
 
     const StorageRepository = (() => {
       let memoryFallback = null;
@@ -303,6 +376,19 @@
       }[m]));
     }
 
+    function inferEquipment(ex) {
+      if (ex && EQUIPMENT_CATEGORIES.includes(ex.equipment)) return ex.equipment;
+      const name = (ex?.name || "").toLowerCase();
+      if (name.includes("poulie") || name.includes("vis-à-vis") || name.includes("tirage") || name.includes("face pull")) return "Poulie";
+      if (name.includes("machine") || name.includes("convergent") || name.includes("butterfly") || name.includes("presse") || name.includes("hack") || name.includes("leg curl") || name.includes("leg extension") || name.includes("pupitre")) return "Machine";
+      if (name.includes("haltère") || name.includes("haltères") || name.includes("dips") || name.includes("tractions") || name.includes("pompes") || name.includes("suspendu")) {
+        if (name.includes("dips") || name.includes("tractions") || name.includes("pompes") || name.includes("suspendu")) return "Poids de corps";
+        return "Haltère";
+      }
+      if (name.includes("barre") || name.includes("squat") || name.includes("terre") || name.includes("hip thrust") || name.includes("good morning")) return "Barre";
+      return "Barre";
+    }
+
     function renderMusclePictogram(muscle) {
       const m = (muscle || "").toLowerCase();
       const isBack = m.includes("dos") || m.includes("ischio");
@@ -342,50 +428,88 @@
 
     function createGymExercisesCatalog() {
       return [
-        { id: "ex-pec-plat-barre", name: "Développé couché barre (Milieu)", primaryMuscle: "Pectoraux", defaultRestSec: 150 },
-        { id: "ex-pec-plat-halteres", name: "Développé couché haltères (Milieu)", primaryMuscle: "Pectoraux", defaultRestSec: 120 },
-        { id: "ex-pec-incline-barre", name: "Développé incliné barre (Haut)", primaryMuscle: "Pectoraux", defaultRestSec: 150 },
-        { id: "ex-pec-incline-halteres", name: "Développé incliné haltères (Haut)", primaryMuscle: "Pectoraux", defaultRestSec: 120 },
-        { id: "ex-pec-incline-machine", name: "Convergent incliné machine (Haut)", primaryMuscle: "Pectoraux", defaultRestSec: 120 },
-        { id: "ex-pec-decline-barre", name: "Développé décliné barre (Bas)", primaryMuscle: "Pectoraux", defaultRestSec: 150 },
-        { id: "ex-pec-decline-halteres", name: "Développé décliné haltères (Bas)", primaryMuscle: "Pectoraux", defaultRestSec: 120 },
-        { id: "ex-pec-dips", name: "Dips pectoraux lestés (Bas)", primaryMuscle: "Pectoraux", defaultRestSec: 120 },
-        { id: "ex-pec-ecarte-halteres", name: "Écarté couché haltères (Intérieur)", primaryMuscle: "Pectoraux", defaultRestSec: 90 },
-        { id: "ex-pec-ecarte-incline", name: "Écarté incliné haltères (Haut/Int.)", primaryMuscle: "Pectoraux", defaultRestSec: 90 },
-        { id: "ex-pec-butterfly", name: "Butterfly / Pec deck (Isolation)", primaryMuscle: "Pectoraux", defaultRestSec: 90 },
-        { id: "ex-pec-poulie-vis", name: "Vis-à-vis poulie haute (Bas)", primaryMuscle: "Pectoraux", defaultRestSec: 90 },
-        { id: "ex-pec-poulie-basse", name: "Poulie basse relevé (Haut)", primaryMuscle: "Pectoraux", defaultRestSec: 90 },
-        { id: "ex-dos-row-barre", name: "Rowing barre buste penché", primaryMuscle: "Dos", defaultRestSec: 120 },
-        { id: "ex-dos-row-haltere", name: "Rowing unilatéral haltère", primaryMuscle: "Dos", defaultRestSec: 120 },
-        { id: "ex-dos-tirage-vert", name: "Tirage vertical poulie haute", primaryMuscle: "Dos", defaultRestSec: 120 },
-        { id: "ex-dos-tirage-horiz", name: "Tirage horizontal poulie", primaryMuscle: "Dos", defaultRestSec: 120 },
-        { id: "ex-dos-tractions", name: "Tractions pronation", primaryMuscle: "Dos", defaultRestSec: 150 },
-        { id: "ex-dos-pullover", name: "Pull-over poulie haute", primaryMuscle: "Dos", defaultRestSec: 90 },
-        { id: "ex-ep-militaire-barre", name: "Développé militaire barre", primaryMuscle: "Épaules", defaultRestSec: 150 },
-        { id: "ex-ep-militaire-halteres", name: "Développé militaire haltères", primaryMuscle: "Épaules", defaultRestSec: 120 },
-        { id: "ex-ep-elev-lat", name: "Élévations latérales haltères", primaryMuscle: "Épaules", defaultRestSec: 90 },
-        { id: "ex-ep-elev-poulie", name: "Élévations latérales poulie", primaryMuscle: "Épaules", defaultRestSec: 90 },
-        { id: "ex-ep-oiseau", name: "Oiseau / Reverse pec deck", primaryMuscle: "Épaules", defaultRestSec: 90 },
-        { id: "ex-bi-barre", name: "Curl barre droite / EZ", primaryMuscle: "Biceps", defaultRestSec: 90 },
-        { id: "ex-bi-incline", name: "Curl incliné haltères", primaryMuscle: "Biceps", defaultRestSec: 90 },
-        { id: "ex-bi-marteau", name: "Curl marteau", primaryMuscle: "Biceps", defaultRestSec: 90 },
-        { id: "ex-tri-poulie", name: "Extension triceps poulie corde", primaryMuscle: "Triceps", defaultRestSec: 90 },
-        { id: "ex-tri-barre-front", name: "Barre au front (Skullcrusher)", primaryMuscle: "Triceps", defaultRestSec: 120 },
-        { id: "ex-quad-squat", name: "Squat barre nuque", primaryMuscle: "Quadriceps", defaultRestSec: 180 },
-        { id: "ex-quad-presse", name: "Presse à cuisses", primaryMuscle: "Quadriceps", defaultRestSec: 150 },
-        { id: "ex-quad-extension", name: "Leg extension", primaryMuscle: "Quadriceps", defaultRestSec: 90 },
-        { id: "ex-ischio-rdl", name: "Soulevé de terre roumain", primaryMuscle: "Ischio-jambiers", defaultRestSec: 150 },
-        { id: "ex-ischio-curl", name: "Leg curl allongé / assis", primaryMuscle: "Ischio-jambiers", defaultRestSec: 90 },
-        { id: "ex-fess-hipthrust", name: "Hip thrust barre", primaryMuscle: "Fessiers", defaultRestSec: 150 },
-        { id: "ex-mollets-debout", name: "Extensions mollets machine", primaryMuscle: "Mollets", defaultRestSec: 90 },
-        { id: "ex-abdos-crunch", name: "Crunch poulie haute", primaryMuscle: "Abdos", defaultRestSec: 75 }
+        { id: "ex-pec-plat-barre", name: "Développé couché barre (Milieu)", primaryMuscle: "Pectoraux", equipment: "Barre", defaultRestSec: 150 },
+        { id: "ex-pec-incline-barre", name: "Développé incliné barre (Haut)", primaryMuscle: "Pectoraux", equipment: "Barre", defaultRestSec: 150 },
+        { id: "ex-pec-decline-barre", name: "Développé décliné barre (Bas)", primaryMuscle: "Pectoraux", equipment: "Barre", defaultRestSec: 150 },
+        { id: "ex-pec-incline-machine", name: "Convergent incliné machine (Haut)", primaryMuscle: "Pectoraux", equipment: "Machine", defaultRestSec: 120 },
+        { id: "ex-pec-butterfly", name: "Butterfly / Pec deck (Isolation)", primaryMuscle: "Pectoraux", equipment: "Machine", defaultRestSec: 90 },
+        { id: "ex-pec-presse-convergente-plate", name: "Presse convergente plate machine", primaryMuscle: "Pectoraux", equipment: "Machine", defaultRestSec: 120 },
+        { id: "ex-pec-poulie-vis", name: "Vis-à-vis poulie haute (Bas)", primaryMuscle: "Pectoraux", equipment: "Poulie", defaultRestSec: 90 },
+        { id: "ex-pec-poulie-basse", name: "Poulie basse relevé (Haut)", primaryMuscle: "Pectoraux", equipment: "Poulie", defaultRestSec: 90 },
+        { id: "ex-pec-plat-halteres", name: "Développé couché haltères (Milieu)", primaryMuscle: "Pectoraux", equipment: "Haltère", defaultRestSec: 120 },
+        { id: "ex-pec-incline-halteres", name: "Développé incliné haltères (Haut)", primaryMuscle: "Pectoraux", equipment: "Haltère", defaultRestSec: 120 },
+        { id: "ex-pec-decline-halteres", name: "Développé décliné haltères (Bas)", primaryMuscle: "Pectoraux", equipment: "Haltère", defaultRestSec: 120 },
+        { id: "ex-pec-ecarte-halteres", name: "Écarté couché haltères (Intérieur)", primaryMuscle: "Pectoraux", equipment: "Haltère", defaultRestSec: 90 },
+        { id: "ex-pec-ecarte-incline", name: "Écarté incliné haltères (Haut/Int.)", primaryMuscle: "Pectoraux", equipment: "Haltère", defaultRestSec: 90 },
+        { id: "ex-pec-pullover-haltere", name: "Pull-over haltère travers banc", primaryMuscle: "Pectoraux", equipment: "Haltère", defaultRestSec: 90 },
+        { id: "ex-pec-dips", name: "Dips pectoraux lestés (Bas)", primaryMuscle: "Pectoraux", equipment: "Poids de corps", defaultRestSec: 120 },
+        { id: "ex-pec-pompes-lestees", name: "Pompes lestées", primaryMuscle: "Pectoraux", equipment: "Poids de corps", defaultRestSec: 90 },
+
+        { id: "ex-dos-row-barre", name: "Rowing barre buste penché", primaryMuscle: "Dos", equipment: "Barre", defaultRestSec: 120 },
+        { id: "ex-dos-tbar", name: "Rowing T-Bar / Landmine", primaryMuscle: "Dos", equipment: "Barre", defaultRestSec: 120 },
+        { id: "ex-dos-sdt", name: "Soulevé de terre traditionnel", primaryMuscle: "Dos", equipment: "Barre", defaultRestSec: 180 },
+        { id: "ex-dos-row-haltere", name: "Rowing unilatéral haltère", primaryMuscle: "Dos", equipment: "Haltère", defaultRestSec: 120 },
+        { id: "ex-dos-tirage-vert", name: "Tirage vertical poulie haute", primaryMuscle: "Dos", equipment: "Poulie", defaultRestSec: 120 },
+        { id: "ex-dos-tirage-horiz", name: "Tirage horizontal poulie", primaryMuscle: "Dos", equipment: "Poulie", defaultRestSec: 120 },
+        { id: "ex-dos-pullover", name: "Pull-over poulie haute", primaryMuscle: "Dos", equipment: "Poulie", defaultRestSec: 90 },
+        { id: "ex-dos-tirage-neutre", name: "Tirage vertical prise neutre", primaryMuscle: "Dos", equipment: "Poulie", defaultRestSec: 120 },
+        { id: "ex-dos-tractions", name: "Tractions pronation", primaryMuscle: "Dos", equipment: "Poids de corps", defaultRestSec: 150 },
+
+        { id: "ex-ep-militaire-barre", name: "Développé militaire barre", primaryMuscle: "Épaules", equipment: "Barre", defaultRestSec: 150 },
+        { id: "ex-ep-militaire-halteres", name: "Développé militaire haltères", primaryMuscle: "Épaules", equipment: "Haltère", defaultRestSec: 120 },
+        { id: "ex-ep-elev-lat", name: "Élévations latérales haltères", primaryMuscle: "Épaules", equipment: "Haltère", defaultRestSec: 90 },
+        { id: "ex-ep-elev-front", name: "Élévations frontales haltères / disque", primaryMuscle: "Épaules", equipment: "Haltère", defaultRestSec: 75 },
+        { id: "ex-ep-elev-poulie", name: "Élévations latérales poulie", primaryMuscle: "Épaules", equipment: "Poulie", defaultRestSec: 90 },
+        { id: "ex-ep-facepull", name: "Face pull poulie haute", primaryMuscle: "Épaules", equipment: "Poulie", defaultRestSec: 75 },
+        { id: "ex-ep-oiseau", name: "Oiseau / Reverse pec deck", primaryMuscle: "Épaules", equipment: "Machine", defaultRestSec: 90 },
+
+        { id: "ex-bi-barre", name: "Curl barre droite / EZ", primaryMuscle: "Biceps", equipment: "Barre", defaultRestSec: 90 },
+        { id: "ex-bi-incline", name: "Curl incliné haltères", primaryMuscle: "Biceps", equipment: "Haltère", defaultRestSec: 90 },
+        { id: "ex-bi-marteau", name: "Curl marteau", primaryMuscle: "Biceps", equipment: "Haltère", defaultRestSec: 90 },
+        { id: "ex-bi-larry-scott", name: "Curl pupitre / Larry Scott", primaryMuscle: "Biceps", equipment: "Machine", defaultRestSec: 90 },
+        { id: "ex-bi-poulie-basse", name: "Curl poulie basse barre", primaryMuscle: "Biceps", equipment: "Poulie", defaultRestSec: 75 },
+
+        { id: "ex-tri-barre-front", name: "Barre au front (Skullcrusher)", primaryMuscle: "Triceps", equipment: "Barre", defaultRestSec: 120 },
+        { id: "ex-tri-poulie", name: "Extension triceps poulie corde", primaryMuscle: "Triceps", equipment: "Poulie", defaultRestSec: 90 },
+        { id: "ex-tri-barre-poulie", name: "Extension triceps poulie barre droite", primaryMuscle: "Triceps", equipment: "Poulie", defaultRestSec: 90 },
+        { id: "ex-tri-nuque", name: "Extension triceps au-dessus de la tête", primaryMuscle: "Triceps", equipment: "Poulie", defaultRestSec: 90 },
+
+        { id: "ex-quad-squat", name: "Squat barre nuque", primaryMuscle: "Quadriceps", equipment: "Barre", defaultRestSec: 180 },
+        { id: "ex-quad-fentes", name: "Fentes bulgares / haltères", primaryMuscle: "Quadriceps", equipment: "Haltère", defaultRestSec: 120 },
+        { id: "ex-quad-presse", name: "Presse à cuisses", primaryMuscle: "Quadriceps", equipment: "Machine", defaultRestSec: 150 },
+        { id: "ex-quad-extension", name: "Leg extension", primaryMuscle: "Quadriceps", equipment: "Machine", defaultRestSec: 90 },
+        { id: "ex-quad-hack", name: "Hack squat machine", primaryMuscle: "Quadriceps", equipment: "Machine", defaultRestSec: 150 },
+
+        { id: "ex-ischio-rdl", name: "Soulevé de terre roumain", primaryMuscle: "Ischio-jambiers", equipment: "Barre", defaultRestSec: 150 },
+        { id: "ex-ischio-goodmorning", name: "Good morning barre", primaryMuscle: "Ischio-jambiers", equipment: "Barre", defaultRestSec: 120 },
+        { id: "ex-ischio-curl", name: "Leg curl allongé / assis", primaryMuscle: "Ischio-jambiers", equipment: "Machine", defaultRestSec: 90 },
+
+        { id: "ex-fess-hipthrust", name: "Hip thrust barre", primaryMuscle: "Fessiers", equipment: "Barre", defaultRestSec: 150 },
+        { id: "ex-fess-kickback", name: "Kickback poulie / machine", primaryMuscle: "Fessiers", equipment: "Poulie", defaultRestSec: 75 },
+
+        { id: "ex-mollets-debout", name: "Extensions mollets machine", primaryMuscle: "Mollets", equipment: "Machine", defaultRestSec: 90 },
+        { id: "ex-mollets-assis", name: "Extensions mollets assis", primaryMuscle: "Mollets", equipment: "Machine", defaultRestSec: 75 },
+
+        { id: "ex-abdos-crunch", name: "Crunch poulie haute", primaryMuscle: "Abdos", equipment: "Poulie", defaultRestSec: 75 },
+        { id: "ex-abdos-releve-jambes", name: "Relevé de jambes suspendu", primaryMuscle: "Abdos", equipment: "Poids de corps", defaultRestSec: 75 }
       ];
+    }
+
+    function mergeCatalogWithSaved(savedExercises) {
+      const catalog = createGymExercisesCatalog();
+      const byId = new Map(catalog.map((e) => [e.id, e]));
+      (savedExercises || []).forEach((ex) => {
+        if (ex && ex.id && !byId.has(ex.id)) {
+          byId.set(ex.id, { ...ex, equipment: inferEquipment(ex) });
+        }
+      });
+      return Array.from(byId.values());
     }
 
     function createInitialState() {
       return {
         activeTab: "seance",
-        selectedCalendarDate: toIsoDate(),
+        selectedCalendarDate: null,
         monthModalDate: null,
         calendarModalDate: null,
         showCalendarAddForm: false,
@@ -395,6 +519,7 @@
         showMusclePickerModal: false,
         musclePickerTarget: "calendar_session",
         activeMuscleTab: "Pectoraux",
+        activeEquipmentFilter: null,
         calendarPickedExerciseIds: [],
         inlineConfirmDeleteId: null,
         confirmDeleteHistoryId: null,
@@ -433,27 +558,30 @@
           { id: "hist-1", date: daysAgoIso(2), sessionName: "Upper A", durationSec: 3420, restTakenSec: 1200, plannedExercisesCount: 2, completedExercisesCount: 2, exercises: [] }
         ],
         activeWorkout: null,
-        restTimer: { durationSec: 150, running: false, endTimestamp: null, accumulatedRestSec: 0 }
+        restTimer: { durationSec: 150, running: false, endTimestamp: null, pausedRemainingSec: null, accumulatedRestSec: 0, alertFired: false }
       };
     }
 
     let appState = createInitialState();
-    let lastTapCalendarIso = "";
-    let lastTapCalendarTime = 0;
+    const baseTitle = document.title;
     let lastTapHistoryRowId = "";
     let lastTapHistoryRowTime = 0;
-    let longPressTimer = null;
-    let longPressTriggered = false;
     let needsCenterTodayOnNextRender = true;
+    let calLongPressTimer = null;
+    let calLongPressFired = false;
+    let scrubInterval = null;
+    let scrubStepSec = 0;
 
     function sanitizeTransientState(st) {
       return {
         ...st,
+        selectedCalendarDate: null,
         activeWorkout: null,
         monthModalDate: null,
         calendarModalDate: null,
         showCalendarAddForm: false,
         showMusclePickerModal: false,
+        activeEquipmentFilter: null,
         showFreeBuilder: false,
         inlineConfirmDeleteId: null,
         confirmDeleteHistoryId: null,
@@ -463,7 +591,9 @@
         restTimer: {
           ...(st.restTimer || { durationSec: 150, accumulatedRestSec: 0 }),
           running: false,
-          endTimestamp: null
+          endTimestamp: null,
+          pausedRemainingSec: null,
+          alertFired: false
         }
       };
     }
@@ -489,16 +619,91 @@
 
     function getRestSignedSeconds() {
       const rt = appState.restTimer;
-      return (!rt.running || !rt.endTimestamp) ? rt.durationSec : (rt.endTimestamp - Date.now()) / 1000;
+      if (rt.running && rt.endTimestamp) return (rt.endTimestamp - Date.now()) / 1000;
+      if (typeof rt.pausedRemainingSec === "number") return rt.pausedRemainingSec;
+      return rt.durationSec;
     }
 
-    function restoreRestTimerToInitial(exo) {
+    function getInitialRestForExercise(exo) {
+      const raw = exo?.initialRestSec ?? exo?.restSec ?? appState.restTimer.durationSec ?? 120;
+      return Math.max(5, Number(raw) || 120);
+    }
+
+    function playRestAlert() {
+      try {
+        if (navigator.vibrate) navigator.vibrate([180, 90, 180]);
+      } catch {}
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.value = 880;
+        gain.gain.value = 0.08;
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        setTimeout(() => { osc.stop(); ctx.close().catch(() => {}); }, 220);
+      } catch {}
+    }
+
+    function resetAndStartRestTimerForExercise(exo) {
+      const dur = getInitialRestForExercise(exo);
+      if (exo) exo.initialRestSec = dur;
       const rt = appState.restTimer;
-      const targetSec = Math.max(0, Number(exo?.restSec ?? rt.durationSec ?? 120) || 120);
-      rt.running = false;
-      rt.endTimestamp = null;
-      rt.durationSec = targetSec;
+      rt.durationSec = dur;
+      rt.running = true;
+      rt.pausedRemainingSec = null;
+      rt.endTimestamp = Date.now() + dur * 1000;
+      rt.alertFired = false;
       appState.showRestEditor = false;
+    }
+
+    function resetRestTimerToInitial(exo) {
+      const dur = getInitialRestForExercise(exo);
+      if (exo) exo.initialRestSec = dur;
+      const rt = appState.restTimer;
+      rt.durationSec = dur;
+      rt.pausedRemainingSec = null;
+      rt.alertFired = false;
+      rt.endTimestamp = rt.running ? Date.now() + dur * 1000 : null;
+      appState.showRestEditor = false;
+    }
+
+    function getLastPerformanceSummary(exerciseId) {
+      let lastText = null;
+      let maxWeight = 0;
+      let maxWeightReps = 0;
+
+      for (let i = appState.history.length - 1; i >= 0; i--) {
+        const sess = appState.history[i];
+        const found = (sess.exercises || []).find((e) => e.exerciseId === exerciseId);
+        if (found && Array.isArray(found.sets) && found.sets.length > 0) {
+          if (!lastText) {
+            const validSets = found.sets.filter((s) => (Number(s.weight) || 0) > 0 || (Number(s.reps) || 0) > 0);
+            const list = validSets.length ? validSets : found.sets;
+            const parts = list.slice(0, 3).map((s) => `${Number(s.weight) || 0}kg×${Number(s.reps) || 0}`);
+            lastText = `${toShortDate(sess.date)} • ${parts.join(", ")}`;
+          }
+          found.sets.forEach((s) => {
+            if (s.isWarmup) return;
+            const w = Number(s.weight) || 0;
+            const r = Number(s.reps) || 0;
+            if (w > maxWeight || (w === maxWeight && r > maxWeightReps)) {
+              maxWeight = w;
+              maxWeightReps = r;
+            }
+          });
+        }
+      }
+
+      if (!lastText) return null;
+      const maxLabel = maxWeight > 0
+        ? `🏆 1RM : ${maxWeight}kg${maxWeightReps ? `×${maxWeightReps}` : ""}`
+        : "";
+      return { lastText, maxLabel };
     }
 
     function getLastPerformanceForExercise(exerciseId) {
@@ -544,12 +749,15 @@
     function startSessionFromTemplate(templateSession) {
       const items = (templateSession.items || []).map((it, idx) => {
         const ex = appState.exercises.find((e) => e.id === it.exerciseId) || { id: it.exerciseId, name: "Exercice", primaryMuscle: "Autre" };
+        const baseRest = it.restSec || ex.defaultRestSec || 120;
         return {
           uid: `wexo-${Date.now()}-${idx}`,
           exerciseId: ex.id,
           exerciseName: ex.name,
           primaryMuscle: ex.primaryMuscle,
-          restSec: it.restSec || ex.defaultRestSec || 120,
+          note: it.note || "",
+          restSec: baseRest,
+          initialRestSec: baseRest,
           sets: buildSetsForExercise(ex.id, it.sets)
         };
       });
@@ -564,10 +772,12 @@
       appState.confirmCancelWorkout = false;
       appState.editingSessionName = false;
       appState.showRestEditor = false;
-      appState.restTimer.durationSec = items[0]?.restSec || 150;
+      appState.restTimer.durationSec = items[0]?.initialRestSec || 150;
       appState.restTimer.running = false;
       appState.restTimer.endTimestamp = null;
+      appState.restTimer.pausedRemainingSec = null;
       appState.restTimer.accumulatedRestSec = 0;
+      appState.restTimer.alertFired = false;
       appState.recapData = null;
       appState.monthModalDate = null;
       appState.calendarModalDate = null;
@@ -583,6 +793,7 @@
       appState.freeSessionName = name || "Séance libre";
       appState.musclePickerTarget = "free_session";
       appState.activeMuscleTab = muscles[0] || "Pectoraux";
+      appState.activeEquipmentFilter = null;
       appState.calendarPickedExerciseIds = [];
       appState.showMusclePickerModal = true;
       persist();
@@ -590,22 +801,41 @@
     }
 
     function cancelActiveWorkoutConfirmed() {
+      stopScrubLoop();
+      document.title = baseTitle;
       appState.activeWorkout = null;
       appState.confirmCancelWorkout = false;
       appState.editingSessionName = false;
       appState.showRestEditor = false;
       appState.restTimer.running = false;
       appState.restTimer.endTimestamp = null;
+      appState.restTimer.pausedRemainingSec = null;
+      appState.restTimer.alertFired = false;
       persist();
       render();
     }
 
-    function startRestTimer(seconds) {
-      const dur = Math.max(5, Number(seconds) || appState.restTimer.durationSec || 120);
-      appState.restTimer.durationSec = dur;
-      appState.restTimer.running = true;
-      appState.restTimer.endTimestamp = Date.now() + dur * 1000;
-      appState.showRestEditor = false;
+    function pauseRestTimer() {
+      const rt = appState.restTimer;
+      if (!rt.running || !rt.endTimestamp) return;
+      const rem = (rt.endTimestamp - Date.now()) / 1000;
+      const elapsed = Math.max(0, Math.round(rt.durationSec - Math.max(0, rem)));
+      rt.accumulatedRestSec = (rt.accumulatedRestSec || 0) + elapsed;
+      rt.pausedRemainingSec = rem;
+      rt.running = false;
+      rt.endTimestamp = null;
+      document.title = baseTitle;
+      persist();
+      render();
+    }
+
+    function resumeRestTimer() {
+      const rt = appState.restTimer;
+      if (rt.running) return;
+      const rem = typeof rt.pausedRemainingSec === "number" ? rt.pausedRemainingSec : rt.durationSec;
+      rt.running = true;
+      rt.endTimestamp = Date.now() + rem * 1000;
+      rt.pausedRemainingSec = null;
       persist();
       render();
     }
@@ -618,48 +848,49 @@
       }
       rt.running = false;
       rt.endTimestamp = null;
+      rt.pausedRemainingSec = null;
+      rt.alertFired = false;
+      document.title = baseTitle;
       persist();
       render();
     }
 
     function adjustRestSeconds(deltaSec) {
       const rt = appState.restTimer;
+      const aw = appState.activeWorkout;
+      const curExo = aw?.items?.[aw.currentExerciseIndex];
       let nextSec = rt.durationSec;
       if (rt.running && rt.endTimestamp) {
         rt.endTimestamp = Math.max(Date.now() - 599000, rt.endTimestamp + deltaSec * 1000);
         nextSec = Math.max(0, Math.round((rt.endTimestamp - Date.now()) / 1000));
+      } else if (typeof rt.pausedRemainingSec === "number") {
+        rt.pausedRemainingSec = Math.max(-599, rt.pausedRemainingSec + deltaSec);
+        nextSec = Math.max(0, Math.round(rt.pausedRemainingSec));
       } else {
         nextSec = Math.max(0, (rt.durationSec || 0) + deltaSec);
         rt.durationSec = nextSec;
       }
-      const aw = appState.activeWorkout;
-      const curExo = aw?.items?.[aw.currentExerciseIndex];
-      if (curExo) curExo.restSec = nextSec;
-      persist();
-      render();
-    }
-
-    function setExerciseRestPreset(seconds) {
-      const sec = Math.max(0, Number(seconds) || 0);
-      const rt = appState.restTimer;
-      const aw = appState.activeWorkout;
-      const curExo = aw?.items?.[aw.currentExerciseIndex];
-      if (curExo) curExo.restSec = sec;
-      rt.durationSec = sec;
-      if (rt.running) {
-        rt.endTimestamp = Date.now() + sec * 1000;
+      if (curExo) {
+        curExo.restSec = nextSec;
+        curExo.initialRestSec = nextSec;
       }
       persist();
       render();
     }
 
-    function applyCustomRestFromEditor() {
-      const minVal = Math.max(0, Number(document.getElementById("rest-custom-min")?.value) || 0);
-      const secVal = Math.max(0, Number(document.getElementById("rest-custom-sec")?.value) || 0);
-      setExerciseRestPreset(minVal * 60 + secVal);
+    function stopScrubLoop() {
+      if (scrubInterval) {
+        clearInterval(scrubInterval);
+        scrubInterval = null;
+      }
+      scrubStepSec = 0;
+      const thumb = document.getElementById("restScrubThumb");
+      if (thumb) thumb.style.transform = "translateX(0px)";
     }
 
     function finishActiveWorkout() {
+      stopScrubLoop();
+      document.title = baseTitle;
       const aw = appState.activeWorkout;
       if (!aw) return;
       if (appState.restTimer.running) stopRestTimer();
@@ -696,6 +927,8 @@
       appState.confirmCancelWorkout = false;
       appState.editingSessionName = false;
       appState.showRestEditor = false;
+      appState.restTimer.pausedRemainingSec = null;
+      appState.restTimer.alertFired = false;
       persist();
       render();
     }
@@ -705,8 +938,8 @@
       if (!hist) return;
       const isPastDay = hist.date < toIsoDate();
       const items = (hist.exercises || []).length
-        ? hist.exercises
-        : [{ uid: `r-${Date.now()}`, exerciseId: "ex-pec-plat-barre", exerciseName: "Développé couché barre (Milieu)", primaryMuscle: "Pectoraux", restSec: 120, sets: buildSetsForExercise("ex-pec-plat-barre", null) }];
+        ? hist.exercises.map((it) => ({ ...it, note: it.note || "", initialRestSec: it.initialRestSec ?? it.restSec ?? 120 }))
+        : [{ uid: `r-${Date.now()}`, exerciseId: "ex-pec-plat-barre", exerciseName: "Développé couché barre (Milieu)", primaryMuscle: "Pectoraux", note: "", restSec: 120, initialRestSec: 120, sets: buildSetsForExercise("ex-pec-plat-barre", null) }];
 
       appState.activeWorkout = {
         sessionId: hist.id,
@@ -720,10 +953,12 @@
       appState.confirmCancelWorkout = false;
       appState.editingSessionName = false;
       appState.showRestEditor = false;
-      appState.restTimer.durationSec = items[0]?.restSec || 120;
+      appState.restTimer.durationSec = items[0]?.initialRestSec || 120;
       appState.restTimer.running = false;
       appState.restTimer.endTimestamp = null;
+      appState.restTimer.pausedRemainingSec = null;
       appState.restTimer.accumulatedRestSec = hist.restTakenSec || 0;
+      appState.restTimer.alertFired = false;
       appState.monthModalDate = null;
       appState.calendarModalDate = null;
       appState.showCalendarAddForm = false;
@@ -744,13 +979,14 @@
     }
 
     function addProgramSessionOnCalendarDay() {
-      const dateIso = appState.calendarModalDate || appState.selectedCalendarDate;
+      const dateIso = appState.calendarModalDate || appState.selectedCalendarDate || toIsoDate();
       const all = getAllProgramSessions();
       const chosen = all.find((s) => s.id === appState.calendarSelectedProgramSessionId) || all[0];
       if (!dateIso || !chosen) return;
       const items = (chosen.items || []).map((it, idx) => {
         const ex = appState.exercises.find((e) => e.id === it.exerciseId) || { id: it.exerciseId, name: "Exercice", primaryMuscle: "Autre" };
-        return { uid: `prog-${Date.now()}-${idx}`, exerciseId: ex.id, exerciseName: ex.name, primaryMuscle: ex.primaryMuscle, restSec: it.restSec || 120, sets: buildSetsForExercise(ex.id, it.sets) };
+        const baseRest = it.restSec || ex.defaultRestSec || 120;
+        return { uid: `prog-${Date.now()}-${idx}`, exerciseId: ex.id, exerciseName: ex.name, primaryMuscle: ex.primaryMuscle, note: "", restSec: baseRest, initialRestSec: baseRest, sets: buildSetsForExercise(ex.id, it.sets) };
       });
       const histId = `hist-${Date.now()}`;
       appState.history.push({ id: histId, date: dateIso, sessionName: chosen.name, durationSec: 0, restTakenSec: 0, plannedExercisesCount: items.length, completedExercisesCount: 0, exercises: items });
@@ -771,6 +1007,7 @@
       appState.calendarDraftName = name;
       appState.musclePickerTarget = "calendar_session";
       appState.activeMuscleTab = muscles[0] || "Pectoraux";
+      appState.activeEquipmentFilter = null;
       appState.calendarPickedExerciseIds = [];
       appState.showMusclePickerModal = true;
       render();
@@ -781,6 +1018,7 @@
       const muscles = [...new Set((appState.exercises || []).map((e) => e.primaryMuscle || "Autre"))];
       appState.musclePickerTarget = "active_workout";
       appState.activeMuscleTab = muscles[0] || "Pectoraux";
+      appState.activeEquipmentFilter = null;
       appState.calendarPickedExerciseIds = [];
       appState.showMusclePickerModal = true;
       render();
@@ -791,19 +1029,25 @@
 
       if (appState.musclePickerTarget === "free_session") {
         const chosen = picked.length ? picked : [appState.exercises[0]].filter(Boolean);
-        const items = chosen.map((ex, idx) => ({
-          uid: `free-${Date.now()}-${idx}`,
-          exerciseId: ex.id,
-          exerciseName: ex.name,
-          primaryMuscle: ex.primaryMuscle,
-          restSec: ex.defaultRestSec || 120,
-          sets: buildSetsForExercise(ex.id, null)
-        }));
+        const items = chosen.map((ex, idx) => {
+          const baseRest = ex.defaultRestSec || 120;
+          return {
+            uid: `free-${Date.now()}-${idx}`,
+            exerciseId: ex.id,
+            exerciseName: ex.name,
+            primaryMuscle: ex.primaryMuscle,
+            note: "",
+            restSec: baseRest,
+            initialRestSec: baseRest,
+            sets: buildSetsForExercise(ex.id, null)
+          };
+        });
         appState.activeWorkout = { sessionId: `free-${Date.now()}`, sessionName: (appState.freeSessionName || "Séance libre").trim(), startedAt: Date.now(), hideTimer: false, currentExerciseIndex: 0, items };
-        appState.restTimer.durationSec = items[0]?.restSec || 120;
+        appState.restTimer.durationSec = items[0]?.initialRestSec || 120;
         appState.showFreeBuilder = false;
         appState.freeSelectedExerciseIds = [];
         appState.showMusclePickerModal = false;
+        appState.activeEquipmentFilter = null;
         appState.calendarPickedExerciseIds = [];
         appState.confirmCancelWorkout = false;
         appState.editingSessionName = false;
@@ -816,41 +1060,53 @@
 
       if (appState.musclePickerTarget === "active_workout" && appState.activeWorkout) {
         const aw = appState.activeWorkout;
-        const added = picked.map((ex, idx) => ({
-          uid: `add-${ex.id}-${Date.now()}-${idx}`,
-          exerciseId: ex.id,
-          exerciseName: ex.name,
-          primaryMuscle: ex.primaryMuscle,
-          restSec: ex.defaultRestSec || 120,
-          sets: buildSetsForExercise(ex.id, null)
-        }));
+        const added = picked.map((ex, idx) => {
+          const baseRest = ex.defaultRestSec || 120;
+          return {
+            uid: `add-${ex.id}-${Date.now()}-${idx}`,
+            exerciseId: ex.id,
+            exerciseName: ex.name,
+            primaryMuscle: ex.primaryMuscle,
+            note: "",
+            restSec: baseRest,
+            initialRestSec: baseRest,
+            sets: buildSetsForExercise(ex.id, null)
+          };
+        });
         if (added.length) {
           const prevLen = aw.items.length;
           aw.items.push(...added);
           aw.currentExerciseIndex = prevLen;
-          appState.restTimer.durationSec = added[0].restSec || 120;
+          appState.restTimer.durationSec = added[0].initialRestSec || 120;
         }
         appState.showMusclePickerModal = false;
+        appState.activeEquipmentFilter = null;
         appState.calendarPickedExerciseIds = [];
         persist();
         render();
         return;
       }
 
-      const dateIso = appState.calendarModalDate || appState.selectedCalendarDate;
+      const dateIso = appState.calendarModalDate || appState.selectedCalendarDate || toIsoDate();
       const name = (appState.calendarDraftName || "Séance").trim();
-      const items = (picked.length ? picked : [appState.exercises[0]]).filter(Boolean).map((ex, idx) => ({
-        uid: `p-${ex.id}-${Date.now()}-${idx}`,
-        exerciseId: ex.id,
-        exerciseName: ex.name,
-        primaryMuscle: ex.primaryMuscle,
-        restSec: ex.defaultRestSec || 120,
-        sets: buildSetsForExercise(ex.id, null)
-      }));
+      const items = (picked.length ? picked : [appState.exercises[0]]).filter(Boolean).map((ex, idx) => {
+        const baseRest = ex.defaultRestSec || 120;
+        return {
+          uid: `p-${ex.id}-${Date.now()}-${idx}`,
+          exerciseId: ex.id,
+          exerciseName: ex.name,
+          primaryMuscle: ex.primaryMuscle,
+          note: "",
+          restSec: baseRest,
+          initialRestSec: baseRest,
+          sets: buildSetsForExercise(ex.id, null)
+        };
+      });
       const histId = `hist-${Date.now()}`;
       appState.history.push({ id: histId, date: dateIso, sessionName: name, durationSec: 0, restTakenSec: 0, plannedExercisesCount: items.length, completedExercisesCount: 0, exercises: items });
       appState.selectedCalendarDate = dateIso;
       appState.showMusclePickerModal = false;
+      appState.activeEquipmentFilter = null;
       appState.monthModalDate = null;
       appState.calendarModalDate = null;
       appState.showCalendarAddForm = false;
@@ -866,6 +1122,7 @@
 
     function renderCalendarStripBeforeWorkout() {
       const todayIso = toIsoDate();
+      const activeIso = appState.selectedCalendarDate || todayIso;
       const days = [];
       for (let offset = -15; offset <= 11; offset++) {
         const d = new Date();
@@ -874,25 +1131,31 @@
         const sessionsOnDay = appState.history.filter((h) => h.date === iso);
         days.push({ iso, dayName: d.toLocaleDateString("fr-FR", { weekday: "short" }).replace(".", ""), dayNum: d.getDate(), isDone: sessionsOnDay.length > 0 });
       }
-      const sessionsForSelected = appState.history.filter((h) => h.date === appState.selectedCalendarDate);
+      const sessionsForSelected = appState.history.filter((h) => h.date === activeIso);
       const latestSessionOnDay = sessionsForSelected[sessionsForSelected.length - 1] || null;
 
       return `
-        <div class="card card-compact" oncontextmenu="event.preventDefault(); openMonthModal('${appState.selectedCalendarDate}');">
+        <div class="card card-compact calendar-no-select" oncontextmenu="event.preventDefault(); openMonthModal('${activeIso}');">
+          <div class="row-between" style="margin-bottom:6px;">
+            <span class="dim">${toShortDate(todayIso)} • Aujourd'hui</span>
+            <button type="button" class="btn-ghost btn-sm" onclick="selectTodayCalendar()">Aujourd'hui</button>
+          </div>
           <div class="strip-cal-scroll no-scrollbar" id="stripCalScroll">
             ${days.map((d) => {
-              const isSelected = appState.selectedCalendarDate === d.iso || (!appState.selectedCalendarDate && d.iso === todayIso);
+              const isToday = d.iso === todayIso;
+              const isSelected = Boolean(appState.selectedCalendarDate) && appState.selectedCalendarDate === d.iso;
+              const ringClass = isSelected ? "selected" : (isToday ? "today" : "");
               return `
                 <button
                   type="button"
                   data-iso="${d.iso}"
-                  class="day-pill ${d.isDone ? "done" : ""} ${isSelected ? "selected" : ""}"
-                  onpointerdown="startCalendarLongPress('${d.iso}')"
-                  onpointerup="cancelCalendarLongPress()"
-                  onpointercancel="cancelCalendarLongPress()"
-                  onpointerleave="cancelCalendarLongPress()"
-                  onclick="handleCalendarDayClick('${d.iso}')"
-                  ondblclick="openCalendarDayModal('${d.iso}')"
+                  class="day-pill ${d.isDone ? "done" : ""} ${ringClass}"
+                  onpointerdown="startCalLongPress('${d.iso}')"
+                  onpointerup="cancelCalLongPress()"
+                  onpointercancel="cancelCalLongPress()"
+                  onpointerleave="cancelCalLongPress()"
+                  onclick="handleCalPillClick('${d.iso}')"
+                  ondblclick="openMonthModal('${d.iso}')"
                 >
                   <span class="day-name">${d.dayName}</span>
                   <span class="day-num">${d.dayNum}</span>
@@ -902,15 +1165,15 @@
           </div>
           <div
             class="day-session-note"
-            title="Double-clique pour le jour • Maintiens appuyé pour le mois"
-            onpointerdown="startCalendarLongPress('${appState.selectedCalendarDate}')"
-            onpointerup="cancelCalendarLongPress()"
-            onpointercancel="cancelCalendarLongPress()"
-            onpointerleave="cancelCalendarLongPress()"
-            onclick="handleCalendarDayClick('${appState.selectedCalendarDate}')"
-            ondblclick="openCalendarDayModal('${appState.selectedCalendarDate}')"
+            title="Clic : ouvrir le jour • Maintien ou double-clic : calendrier complet"
+            onpointerdown="startCalLongPress('${activeIso}')"
+            onpointerup="cancelCalLongPress()"
+            onpointercancel="cancelCalLongPress()"
+            onpointerleave="cancelCalLongPress()"
+            onclick="handleCalPillClick('${activeIso}')"
+            ondblclick="openMonthModal('${activeIso}')"
           >
-            <span>${latestSessionOnDay ? `<strong>${toShortDate(appState.selectedCalendarDate)}</strong> — ${sessionsForSelected.map((s) => escapeHtml(s.sessionName)).join(" • ")}` : `${toShortDate(appState.selectedCalendarDate)} — Aucune séance`}</span>
+            <span>${latestSessionOnDay ? `<strong>${toShortDate(activeIso)}</strong> — ${sessionsForSelected.map((s) => escapeHtml(s.sessionName)).join(" • ")}` : `${toShortDate(activeIso)} — Aucune séance`}</span>
           </div>
         </div>
       `;
@@ -918,6 +1181,7 @@
 
     function renderMonthModal() {
       if (!appState.monthModalDate) return "";
+      const todayIso = toIsoDate();
       const [yStr, mStr] = appState.monthModalDate.split("-");
       const year = Number(yStr) || new Date().getFullYear();
       const monthIdx = (Number(mStr) || (new Date().getMonth() + 1)) - 1;
@@ -932,8 +1196,10 @@
       for (let day = 1; day <= lastDay.getDate(); day++) {
         const iso = `${year}-${String(monthIdx + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
         const hasSession = appState.history.some((h) => h.date === iso);
-        const isSel = appState.selectedCalendarDate === iso;
-        cells.push(`<button type="button" class="month-cell ${hasSession ? "done" : ""} ${isSel ? "selected" : ""}" onclick="selectMonthDay('${iso}')">${day}</button>`);
+        const isToday = iso === todayIso;
+        const isSel = Boolean(appState.selectedCalendarDate) && appState.selectedCalendarDate === iso;
+        const ringClass = isSel ? "selected" : (isToday ? "today" : "");
+        cells.push(`<button type="button" class="month-cell ${hasSession ? "done" : ""} ${ringClass}" onclick="selectMonthDay('${iso}')">${day}</button>`);
       }
 
       return `
@@ -1022,22 +1288,28 @@
       (appState.exercises || []).forEach((ex) => {
         const m = ex.primaryMuscle || "Autre";
         if (!grouped[m]) grouped[m] = [];
-        grouped[m].push(ex);
+        grouped[m].push({ ...ex, equipment: inferEquipment(ex) });
       });
       const muscles = Object.keys(grouped);
       const currentMuscle = muscles.includes(appState.activeMuscleTab) ? appState.activeMuscleTab : (muscles[0] || "");
-      const currentList = grouped[currentMuscle] || [];
+      const muscleExercises = grouped[currentMuscle] || [];
+      const activeEquip = appState.activeEquipmentFilter;
+      const filteredExercises = activeEquip
+        ? muscleExercises.filter((ex) => ex.equipment === activeEquip)
+        : muscleExercises;
 
       return `
         <div class="modal-backdrop modal-backdrop-top" onclick="closeMusclePickerModal()">
           <div class="modal-card modal-compact" onclick="event.stopPropagation()">
             <div class="row-between" style="margin-bottom:10px;">
               <h3 class="card-title">Groupes musculaires</h3>
-              <button type="button" class="btn-ghost btn-sm" onclick="closeMusclePickerModal()">✕</button>
+              <div class="row-flex">
+                <button type="button" class="btn-ghost btn-sm" title="Recharger le catalogue par défaut" onclick="resetExercisesCatalog()">Reset exo</button>
+                <button type="button" class="btn-ghost btn-sm" onclick="closeMusclePickerModal()">✕</button>
+              </div>
             </div>
 
             <div class="muscle-tabs-wrap">
-              <button type="button" class="muscle-arrow" onclick="scrollMuscleTabs(-180)" aria-label="Défiler à gauche">‹</button>
               <div class="muscle-tabs-h no-scrollbar" id="muscleTabsH" role="tablist">
                 ${muscles.map((muscle) => {
                   const count = (grouped[muscle] || []).filter((ex) => appState.calendarPickedExerciseIds.includes(ex.id)).length;
@@ -1050,22 +1322,46 @@
                   `;
                 }).join("")}
               </div>
-              <button type="button" class="muscle-arrow" onclick="scrollMuscleTabs(180)" aria-label="Défiler à droite">›</button>
+            </div>
+
+            <div class="equip-subtabs no-scrollbar" id="equipSubtabs" role="tablist" aria-label="Catégories d'équipement">
+              <button
+                type="button"
+                class="equip-subtab-btn ${activeEquip === null ? "active" : ""}"
+                onclick="selectEquipmentFilter(null)"
+              >Tous</button>
+              ${EQUIPMENT_CATEGORIES.map((eq) => {
+                const isActive = activeEquip === eq;
+                return `
+                  <button
+                    type="button"
+                    class="equip-subtab-btn ${isActive ? "active" : ""}"
+                    onclick="selectEquipmentFilter('${escapeHtml(eq)}')"
+                  >${escapeHtml(eq)}</button>
+                `;
+              }).join("")}
             </div>
 
             <div class="muscle-dropdown-list no-scrollbar" id="muscleExoList">
-              ${currentList.map((ex) => {
-                const active = appState.calendarPickedExerciseIds.includes(ex.id);
-                return `
-                  <button type="button" class="muscle-exo-item ${active ? "selected" : ""}" onclick="togglePickedExercise('${ex.id}')">
-                    <div class="muscle-exo-left">
-                      ${renderMusclePictogram(ex.primaryMuscle)}
-                      <span class="cal-day-name">${escapeHtml(ex.name)}</span>
-                    </div>
-                    <span class="badge ${active ? "badge-blue" : ""}">${active ? "✓" : "+"}</span>
-                  </button>
-                `;
-              }).join("")}
+              ${
+                filteredExercises.length
+                  ? filteredExercises.map((ex) => {
+                      const active = appState.calendarPickedExerciseIds.includes(ex.id);
+                      return `
+                        <button type="button" class="muscle-exo-item ${active ? "selected" : ""}" onclick="togglePickedExercise('${ex.id}')">
+                          <div class="muscle-exo-left">
+                            ${renderMusclePictogram(ex.primaryMuscle)}
+                            <div>
+                              <div class="cal-day-name">${escapeHtml(ex.name)}</div>
+                              <div class="muscle-exo-sub">${escapeHtml(ex.equipment)}</div>
+                            </div>
+                          </div>
+                          <span class="badge ${active ? "badge-blue" : ""}">${active ? "✓" : "+"}</span>
+                        </button>
+                      `;
+                    }).join("")
+                  : `<div class="muted" style="text-align:center;padding:14px 6px;">Aucun exercice dans cette catégorie pour ${escapeHtml(currentMuscle)}.</div>`
+              }
             </div>
 
             <div class="row-between" style="margin-top:12px;">
@@ -1083,9 +1379,8 @@
       const isZeroAlert = rt.running && signed <= 0 && signed > -10;
       const isOvertime = rt.running && signed <= -10;
       const stateClass = isOvertime ? "overtime" : isZeroAlert ? "alert-zero" : "";
-      const exoRestSec = curExo ? (curExo.restSec ?? rt.durationSec) : rt.durationSec;
-      const editMin = Math.floor(exoRestSec / 60);
-      const editSec = exoRestSec % 60;
+      const exoRestSec = getInitialRestForExercise(curExo);
+      const isPaused = !rt.running && typeof rt.pausedRemainingSec === "number";
 
       return `
         <div class="rest-clock ${stateClass}">
@@ -1094,26 +1389,38 @@
             <div class="row-flex">
               <button type="button" class="btn-sm" onclick="adjustRestSeconds(-15)">-15s</button>
               <button type="button" class="btn-sm" onclick="adjustRestSeconds(15)">+15s</button>
-              ${rt.running ? `<button type="button" class="btn-sm btn-danger" onclick="stopRestTimer()">OFF</button>` : `<button type="button" class="btn-sm btn-primary" onclick="startRestTimer(${exoRestSec})">ON</button>`}
+              ${rt.running ? `<button type="button" class="btn-sm" onclick="pauseRestTimer()">Pause</button>` : ""}
+              ${isPaused ? `<button type="button" class="btn-sm btn-primary" onclick="resumeRestTimer()">Reprendre</button>` : ""}
+              ${(rt.running || isPaused) ? `<button type="button" class="btn-sm btn-danger" onclick="stopRestTimer()">OFF</button>` : ""}
             </div>
           </div>
           <div class="rest-center-row">
-            <button type="button" class="rest-digits-btn" id="rest-clock-digits" title="Cliquer pour régler le chrono" onclick="toggleRestEditor()">${formatClockSigned(signed)}</button>
+            <button
+              type="button"
+              class="rest-digits-btn"
+              id="rest-clock-digits"
+              title="Clic : régler • Double-clic : remettre au temps initial"
+              onclick="toggleRestEditor()"
+              ondblclick="resetRestTimerOnDoubleClick()"
+            >${formatClockSigned(signed)}</button>
           </div>
 
           ${
             appState.showRestEditor
               ? `
             <div class="rest-editor">
-              <div class="rest-presets">
-                <button type="button" class="btn-sm ${exoRestSec === 60 ? "badge-blue" : "btn-ghost"}" onclick="setExerciseRestPreset(60)">1 min</button>
-                <button type="button" class="btn-sm ${exoRestSec === 90 ? "badge-blue" : "btn-ghost"}" onclick="setExerciseRestPreset(90)">1 min 30</button>
-                <button type="button" class="btn-sm ${exoRestSec === 120 ? "badge-blue" : "btn-ghost"}" onclick="setExerciseRestPreset(120)">2 min</button>
-              </div>
-              <div class="rest-custom-row">
-                <label class="time-field" style="width:100%;justify-content:space-between;"><span>Min</span><input id="rest-custom-min" type="number" min="0" max="20" value="${editMin}" /></label>
-                <label class="time-field" style="width:100%;justify-content:space-between;"><span>Sec</span><input id="rest-custom-sec" type="number" min="0" max="59" step="5" value="${editSec}" /></label>
-                <button type="button" class="btn-primary btn-sm" onclick="applyCustomRestFromEditor()">OK</button>
+              <div
+                class="rest-scrub-track"
+                id="restScrubTrack"
+                onpointerdown="startRestScrub(event)"
+                onpointermove="moveRestScrub(event)"
+                onpointerup="endRestScrub()"
+                onpointercancel="endRestScrub()"
+              >
+                <span class="rest-scrub-sign">−</span>
+                <span class="rest-scrub-center" id="restScrubLabel">5s au centre • 10s aux bords</span>
+                <span class="rest-scrub-sign">+</span>
+                <div class="rest-scrub-thumb" id="restScrubThumb"></div>
               </div>
             </div>
           `
@@ -1129,6 +1436,7 @@
         const elapsedSec = Math.floor((Date.now() - aw.startedAt) / 1000);
         const curExo = aw.items[aw.currentExerciseIndex] || aw.items[0];
         const isLast = aw.currentExerciseIndex >= aw.items.length - 1;
+        const prevSummary = curExo ? getLastPerformanceSummary(curExo.exerciseId) : null;
         let warmCount = 0, workCount = 0;
 
         return `
@@ -1160,7 +1468,7 @@
               </div>
               <div class="row-flex" style="align-items:flex-start;">
                 ${aw.hideTimer
-                  ? `<label class="time-field" title="Durée en minutes"><span>Temps</span><input type="number" min="0" value="${aw.manualDurationMin || ""}" onchange="appState.activeWorkout.manualDurationMin = Math.max(0, Number(this.value) || 0); persist();" /></label>`
+                  ? `<label class="time-field" title="Durée en minutes"><span>Temps</span><input type="text" inputmode="numeric" pattern="[0-9]*" value="${aw.manualDurationMin || ""}" onchange="appState.activeWorkout.manualDurationMin = Math.max(0, Number(String(this.value).replace(/[^0-9]/g, '')) || 0); persist();" /></label>`
                   : `<span class="badge" id="workout-elapsed">${formatDuration(elapsedSec)}</span>`}
                 <div class="session-actions-col">
                   ${appState.confirmCancelWorkout
@@ -1170,21 +1478,36 @@
                 </div>
               </div>
             </div>
-            <div class="exo-pill-bar no-scrollbar">
-              ${aw.items.map((it, idx) => `<button type="button" class="exo-pill ${idx === aw.currentExerciseIndex ? "current" : ""}" onclick="selectWorkoutExercise(${idx})">${idx + 1}. ${escapeHtml(it.exerciseName)}</button>`).join("")}
+            <div class="exo-pill-bar no-scrollbar" id="exoPillBar">
+              ${aw.items.map((it, idx) => `<button type="button" data-exo-idx="${idx}" class="exo-pill ${idx === aw.currentExerciseIndex ? "current" : ""}" onclick="selectWorkoutExercise(${idx})">${idx + 1}. ${escapeHtml(it.exerciseName)}</button>`).join("")}
               <button type="button" class="exo-pill-add" onclick="openMusclePickerForActiveWorkout()">+ Exo</button>
             </div>
           </div>
           ${aw.hideTimer ? "" : renderRestTimerAboveExercises(curExo)}
           ${curExo ? `
             <div class="card">
-              <div class="row-between" style="margin-bottom:10px;">
+              <div class="row-between" style="margin-bottom:8px;">
                 <div class="row-flex">
                   ${renderMusclePictogram(curExo.primaryMuscle)}
-                  <h3 class="card-title" style="margin:0;">${escapeHtml(curExo.exerciseName)}</h3>
+                  <div>
+                    <h3 class="card-title" style="margin:0;">${escapeHtml(curExo.exerciseName)}</h3>
+                    ${prevSummary ? `
+                      <div class="prev-perf-line">
+                        Dernière fois : ${escapeHtml(prevSummary.lastText)}
+                        ${prevSummary.maxLabel ? ` • <span class="prev-perf-max">${escapeHtml(prevSummary.maxLabel)}</span>` : ""}
+                      </div>
+                    ` : ""}
+                  </div>
                 </div>
                 <button type="button" class="btn-ghost btn-sm" onclick="openMusclePickerForActiveWorkout()">+ Exo</button>
               </div>
+              <input
+                type="text"
+                class="exo-note-input"
+                placeholder="Note courte (banc, coude, réglage...)"
+                value="${escapeHtml(curExo.note || "")}"
+                onchange="updateExerciseNote(this.value)"
+              />
               ${curExo.sets.map((s, sIdx) => {
                 const badge = s.isWarmup ? `<button type="button" class="set-type-toggle badge-amber" onclick="toggleSetWarmup(${sIdx})">É${++warmCount}</button>` : `<button type="button" class="set-type-toggle badge" onclick="toggleSetWarmup(${sIdx})">${++workCount}</button>`;
                 return `
@@ -1195,8 +1518,9 @@
                         <span class="field-label-mini">KG</span>
                         <input
                           id="set-weight-${sIdx}"
-                          type="number"
-                          step="0.5"
+                          type="text"
+                          inputmode="decimal"
+                          enterkeyhint="done"
                           class="set-input-big"
                           value="${s.weight}"
                           ondblclick="resetAndFocusSetField(${sIdx}, 'weight')"
@@ -1207,7 +1531,10 @@
                         <span class="field-label-mini">REPS</span>
                         <input
                           id="set-reps-${sIdx}"
-                          type="number"
+                          type="text"
+                          inputmode="numeric"
+                          pattern="[0-9]*"
+                          enterkeyhint="done"
                           class="set-input-big"
                           value="${s.reps}"
                           ondblclick="resetAndFocusSetField(${sIdx}, 'reps')"
@@ -1222,8 +1549,9 @@
                   </div>
                 `;
               }).join("")}
-              <div class="grid-2" style="margin-top:10px;">
+              <div class="grid-3" style="margin-top:10px;">
                 <button type="button" class="btn-ghost" onclick="addSetToCurrentExercise(false)">+ Série travail</button>
+                <button type="button" class="btn-ghost" onclick="copyLastSetToCurrentExercise()">Copier dernière</button>
                 <button type="button" class="btn-ghost" onclick="addSetToCurrentExercise(true)">+ Échauffement</button>
               </div>
               <div style="margin-top:8px;">
@@ -1294,7 +1622,8 @@
 
     function bindDragScroll() {
       const attach = (el, speed = 1.4) => {
-        if (!el) return;
+        if (!el || el.dataset.dragBound === "1") return;
+        el.dataset.dragBound = "1";
         let isDown = false, startX = 0, scrollLeft = 0, moved = false;
         el.addEventListener("mousedown", (e) => {
           isDown = true; moved = false; el.classList.add("dragging");
@@ -1310,6 +1639,8 @@
         el.addEventListener("click", (e) => { if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; } }, true);
       };
       attach(document.getElementById("muscleTabsH"), 1.4);
+      attach(document.getElementById("equipSubtabs"), 1.3);
+      attach(document.getElementById("exoPillBar"), 1.35);
       attach(document.getElementById("stripCalScroll"), 1.2);
     }
 
@@ -1325,8 +1656,21 @@
       calEl.scrollLeft = Math.max(0, calEl.scrollLeft + delta);
     }
 
+    function centerActiveExercisePill() {
+      const bar = document.getElementById("exoPillBar");
+      const aw = appState.activeWorkout;
+      if (!bar || !aw) return;
+      const pill = bar.querySelector(`.exo-pill[data-exo-idx="${aw.currentExerciseIndex}"]`);
+      if (!pill) return;
+      const barRect = bar.getBoundingClientRect();
+      const pillRect = pill.getBoundingClientRect();
+      const delta = (pillRect.left - barRect.left) - (bar.clientWidth - pillRect.width) / 2;
+      bar.scrollLeft = Math.max(0, bar.scrollLeft + delta);
+    }
+
     function render(preservePickerScroll = false) {
       const prevTabsScroll = preservePickerScroll ? (document.getElementById("muscleTabsH")?.scrollLeft || 0) : 0;
+      const prevEquipScroll = preservePickerScroll ? (document.getElementById("equipSubtabs")?.scrollLeft || 0) : 0;
       const prevListScroll = preservePickerScroll ? (document.getElementById("muscleExoList")?.scrollTop || 0) : 0;
       const prevCalScroll = needsCenterTodayOnNextRender ? undefined : document.getElementById("stripCalScroll")?.scrollLeft;
 
@@ -1363,10 +1707,16 @@
         }
       }
 
+      if (appState.activeWorkout) {
+        requestAnimationFrame(() => centerActiveExercisePill());
+      }
+
       if (preservePickerScroll) {
         const tabsEl = document.getElementById("muscleTabsH");
+        const equipEl = document.getElementById("equipSubtabs");
         const listEl = document.getElementById("muscleExoList");
         if (tabsEl) tabsEl.scrollLeft = prevTabsScroll;
+        if (equipEl) equipEl.scrollLeft = prevEquipScroll;
         if (listEl) listEl.scrollTop = prevListScroll;
       }
     }
@@ -1379,9 +1729,87 @@
     });
 
     window.addEventListener("load", () => {
-      appState.selectedCalendarDate = toIsoDate();
+      appState.selectedCalendarDate = null;
       requestAnimationFrame(() => requestAnimationFrame(() => centerCalendarOnSelectedDay()));
     });
+
+    window.selectTodayCalendar = () => {
+      appState.selectedCalendarDate = null;
+      needsCenterTodayOnNextRender = true;
+      render();
+    };
+    window.startCalLongPress = (iso) => {
+      clearTimeout(calLongPressTimer);
+      calLongPressFired = false;
+      calLongPressTimer = setTimeout(() => {
+        calLongPressFired = true;
+        window.openMonthModal(iso);
+      }, 500);
+    };
+    window.cancelCalLongPress = () => {
+      clearTimeout(calLongPressTimer);
+    };
+    window.handleCalPillClick = (iso) => {
+      if (calLongPressFired) {
+        calLongPressFired = false;
+        return;
+      }
+      window.openCalendarDayModal(iso);
+    };
+
+    window.startRestScrub = (e) => {
+      const track = document.getElementById("restScrubTrack");
+      if (!track) return;
+      track.setPointerCapture(e.pointerId);
+      window.moveRestScrub(e);
+      if (scrubInterval) clearInterval(scrubInterval);
+      scrubInterval = setInterval(() => {
+        if (!scrubStepSec) return;
+        const rt = appState.restTimer;
+        const aw = appState.activeWorkout;
+        const curExo = aw?.items?.[aw.currentExerciseIndex];
+        const base = Math.max(5, getInitialRestForExercise(curExo) + scrubStepSec);
+        if (curExo) {
+          curExo.restSec = base;
+          curExo.initialRestSec = base;
+        }
+        rt.durationSec = base;
+        if (rt.running) {
+          rt.endTimestamp = Date.now() + base * 1000;
+        }
+        const label = document.querySelector(".rest-clock .dim");
+        if (label) label.textContent = `REPOS • ${formatDuration(base)}`;
+        const digits = document.getElementById("rest-clock-digits");
+        if (digits && !rt.running) digits.textContent = formatClockSigned(base);
+      }, 180);
+    };
+    window.moveRestScrub = (e) => {
+      const track = document.getElementById("restScrubTrack");
+      if (!track || !track.hasPointerCapture(e.pointerId)) return;
+      const rect = track.getBoundingClientRect();
+      const center = rect.left + rect.width / 2;
+      const half = Math.max(1, rect.width / 2 - 24);
+      const norm = Math.max(-1, Math.min(1, (e.clientX - center) / half));
+      const abs = Math.abs(norm);
+      if (abs < 0.08) {
+        scrubStepSec = 0;
+      } else {
+        const sign = Math.sign(norm);
+        scrubStepSec = sign * (abs >= 0.55 ? 10 : 5);
+      }
+      const thumb = document.getElementById("restScrubThumb");
+      if (thumb) thumb.style.transform = `translateX(${norm * half}px)`;
+      const scrubLabel = document.getElementById("restScrubLabel");
+      if (scrubLabel) {
+        scrubLabel.textContent = scrubStepSec === 0 ? "5s au centre • 10s aux bords" : `${scrubStepSec > 0 ? "+" : ""}${scrubStepSec}s`;
+      }
+    };
+    window.endRestScrub = () => {
+      stopScrubLoop();
+      const scrubLabel = document.getElementById("restScrubLabel");
+      if (scrubLabel) scrubLabel.textContent = "5s au centre • 10s aux bords";
+      persist();
+    };
 
     window.switchTab = (tab) => {
       appState.activeTab = tab;
@@ -1389,18 +1817,10 @@
       persist();
       render();
     };
-    window.startCalendarLongPress = (iso) => {
-      clearTimeout(longPressTimer);
-      longPressTriggered = false;
-      longPressTimer = setTimeout(() => {
-        longPressTriggered = true;
-        window.openMonthModal(iso);
-      }, 550);
-    };
-    window.cancelCalendarLongPress = () => { clearTimeout(longPressTimer); };
     window.openMonthModal = (iso) => {
-      appState.selectedCalendarDate = iso;
-      appState.monthModalDate = iso.slice(0, 7);
+      appState.selectedCalendarDate = iso || toIsoDate();
+      appState.calendarModalDate = null;
+      appState.monthModalDate = appState.selectedCalendarDate.slice(0, 7);
       render();
     };
     window.closeMonthModal = () => { appState.monthModalDate = null; render(); };
@@ -1414,14 +1834,6 @@
       appState.monthModalDate = null;
       window.openCalendarDayModal(iso);
     };
-    window.handleCalendarDayClick = (iso) => {
-      if (longPressTriggered) { longPressTriggered = false; return; }
-      const now = Date.now();
-      const isDouble = lastTapCalendarIso === iso && now - lastTapCalendarTime < 350;
-      lastTapCalendarIso = iso; lastTapCalendarTime = now;
-      appState.selectedCalendarDate = iso; persist();
-      if (isDouble) { lastTapCalendarIso = ""; window.openCalendarDayModal(iso); } else render();
-    };
     window.handleHistoryRowClick = (id) => {
       const now = Date.now();
       const isDouble = lastTapHistoryRowId === id && now - lastTapHistoryRowTime < 350;
@@ -1433,7 +1845,7 @@
       appState.selectedCalendarDate = iso; appState.calendarModalDate = iso;
       appState.showCalendarAddForm = false; appState.calendarAddMode = "custom";
       appState.calendarSelectedProgramSessionId = firstProg ? firstProg.id : "";
-      appState.inlineConfirmDeleteId = null; render();
+      appState.inlineConfirmDeleteId = null; persist(); render();
     };
     window.closeCalendarDayModal = () => { appState.calendarModalDate = null; appState.showCalendarAddForm = false; appState.showMusclePickerModal = false; appState.inlineConfirmDeleteId = null; render(); };
     window.toggleCalendarAddForm = () => { appState.showCalendarAddForm = !appState.showCalendarAddForm; render(); };
@@ -1442,9 +1854,16 @@
     window.openMusclePickerForCalendarSession = openMusclePickerForCalendarSession;
     window.openMusclePickerForActiveWorkout = openMusclePickerForActiveWorkout;
     window.openMusclePickerForFreeSession = openMusclePickerForFreeSession;
-    window.closeMusclePickerModal = () => { appState.showMusclePickerModal = false; render(); };
-    window.selectMuscleTab = (muscle) => { appState.activeMuscleTab = muscle; render(true); };
-    window.scrollMuscleTabs = (delta) => { const el = document.getElementById("muscleTabsH"); if (el) el.scrollBy({ left: delta, behavior: "smooth" }); };
+    window.closeMusclePickerModal = () => { appState.showMusclePickerModal = false; appState.activeEquipmentFilter = null; render(); };
+    window.resetExercisesCatalog = () => {
+      appState.exercises = createGymExercisesCatalog();
+      appState.calendarPickedExerciseIds = [];
+      appState.activeEquipmentFilter = null;
+      persist();
+      render(true);
+    };
+    window.selectMuscleTab = (muscle) => { appState.activeMuscleTab = muscle; appState.activeEquipmentFilter = null; render(true); };
+    window.selectEquipmentFilter = (eq) => { appState.activeEquipmentFilter = eq; render(true); };
     window.togglePickedExercise = (id) => {
       const i = appState.calendarPickedExerciseIds.indexOf(id);
       if (i === -1) appState.calendarPickedExerciseIds.push(id);
@@ -1485,29 +1904,43 @@
     window.finishActiveWorkout = finishActiveWorkout;
     window.closeRecap = () => { appState.recapData = null; persist(); render(); };
     window.selectWorkoutExercise = (i) => {
+      stopScrubLoop();
       const aw = appState.activeWorkout;
       if (!aw) return;
       aw.currentExerciseIndex = i;
       appState.confirmCancelWorkout = false;
       const item = aw.items[i];
-      if (item && typeof item.restSec === "number" && !appState.restTimer.running) {
-        appState.restTimer.durationSec = item.restSec;
+      if (item && !appState.restTimer.running && typeof appState.restTimer.pausedRemainingSec !== "number") {
+        appState.restTimer.durationSec = getInitialRestForExercise(item);
       }
       persist();
       render();
+    };
+    window.updateExerciseNote = (val) => {
+      const aw = appState.activeWorkout;
+      const exo = aw?.items?.[aw.currentExerciseIndex];
+      if (!exo) return;
+      exo.note = String(val || "").trim();
+      persist();
     };
     window.toggleSetWarmup = (i) => { const s = appState.activeWorkout.items[appState.activeWorkout.currentExerciseIndex].sets[i]; s.isWarmup = !s.isWarmup; persist(); render(); };
     window.toggleSetCompleted = (i) => {
-      const exo = appState.activeWorkout.items[appState.activeWorkout.currentExerciseIndex];
+      const aw = appState.activeWorkout;
+      const exo = aw.items[aw.currentExerciseIndex];
       const s = exo.sets[i];
       s.completed = !s.completed;
-      if (s.completed) {
-        restoreRestTimerToInitial(exo);
+      if (s.completed && !aw.hideTimer) {
+        resetAndStartRestTimerForExercise(exo);
       }
       persist();
       render();
     };
-    window.updateSetField = (i, f, v) => { const s = appState.activeWorkout.items[appState.activeWorkout.currentExerciseIndex].sets[i]; s[f] = Number(v) || 0; persist(); };
+    window.updateSetField = (i, f, v) => {
+      const s = appState.activeWorkout.items[appState.activeWorkout.currentExerciseIndex].sets[i];
+      const cleaned = String(v || "").replace(",", ".").replace(/[^0-9.]/g, "");
+      s[f] = Number(cleaned) || 0;
+      persist();
+    };
     window.resetAndFocusSetField = (i, f) => {
       const s = appState.activeWorkout.items[appState.activeWorkout.currentExerciseIndex].sets[i];
       s[f] = 0; persist(); render();
@@ -1518,16 +1951,45 @@
     };
     window.deleteSetAtIndex = (i) => { const sets = appState.activeWorkout.items[appState.activeWorkout.currentExerciseIndex].sets; if (sets.length > 1) { sets.splice(i, 1); persist(); render(); } };
     window.addSetToCurrentExercise = (w) => { const sets = appState.activeWorkout.items[appState.activeWorkout.currentExerciseIndex].sets; const last = sets[sets.length - 1]; sets.push({ isWarmup: w, weight: last?.weight ?? 0, reps: last?.reps ?? 8, completed: false }); persist(); render(); };
-    window.toggleRestEditor = () => { appState.showRestEditor = !appState.showRestEditor; render(); };
-    window.setExerciseRestPreset = setExerciseRestPreset;
-    window.applyCustomRestFromEditor = applyCustomRestFromEditor;
-    window.startRestTimer = startRestTimer;
+    window.copyLastSetToCurrentExercise = () => {
+      const sets = appState.activeWorkout.items[appState.activeWorkout.currentExerciseIndex].sets;
+      const last = sets[sets.length - 1];
+      sets.push({ isWarmup: Boolean(last?.isWarmup), weight: last?.weight ?? 0, reps: last?.reps ?? 8, completed: false });
+      persist();
+      render();
+    };
+    window.toggleRestEditor = () => {
+      stopScrubLoop();
+      appState.showRestEditor = !appState.showRestEditor;
+      render();
+    };
+    window.resetRestTimerOnDoubleClick = () => {
+      stopScrubLoop();
+      const aw = appState.activeWorkout;
+      const exo = aw?.items?.[aw.currentExerciseIndex];
+      resetRestTimerToInitial(exo);
+      persist();
+      render();
+    };
+    window.pauseRestTimer = pauseRestTimer;
+    window.resumeRestTimer = resumeRestTimer;
     window.stopRestTimer = stopRestTimer;
     window.adjustRestSeconds = adjustRestSeconds;
 
     setInterval(() => {
+      const rt = appState.restTimer;
       const d = document.getElementById("rest-clock-digits");
-      if (d && appState.restTimer.running) d.textContent = formatClockSigned(getRestSignedSeconds());
+      if (rt.running) {
+        const signed = getRestSignedSeconds();
+        if (d) d.textContent = formatClockSigned(signed);
+        document.title = `${formatClockSigned(signed)} • IronLog`;
+        if (signed <= 0 && !rt.alertFired) {
+          rt.alertFired = true;
+          playRestAlert();
+        }
+      } else if (document.title !== baseTitle) {
+        document.title = baseTitle;
+      }
       const e = document.getElementById("workout-elapsed");
       if (e && appState.activeWorkout && !appState.activeWorkout.hideTimer) {
         e.textContent = formatDuration(Math.floor((Date.now() - appState.activeWorkout.startedAt) / 1000));
@@ -1536,8 +1998,11 @@
 
     (async function init() {
       const saved = await StorageRepository.loadState();
-      if (saved) appState = { ...createInitialState(), ...sanitizeTransientState(saved) };
-      appState.selectedCalendarDate = toIsoDate();
+      if (saved) {
+        appState = { ...createInitialState(), ...sanitizeTransientState(saved) };
+        appState.exercises = mergeCatalogWithSaved(saved.exercises);
+      }
+      appState.selectedCalendarDate = null;
       needsCenterTodayOnNextRender = true;
       render();
     })();
