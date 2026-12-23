@@ -185,6 +185,7 @@
       display: flex; align-items: center; justify-content: space-between; gap: 10px; text-align: left;
     }
     .muscle-exo-item.selected { border-color: var(--accent); background: var(--accent-soft); }
+    .muscle-exo-item.locked { opacity: 0.55; cursor: not-allowed; }
     .muscle-exo-left { display: flex; align-items: center; gap: 10px; }
     .muscle-exo-sub { font-size: 11.5px; color: var(--text-dim); margin-top: 2px; }
     .muscle-svg { width: 28px; height: 36px; flex: 0 0 auto; }
@@ -246,21 +247,26 @@
       transition: transform 0.05s linear;
     }
 
-    .prev-perf-line {
-      margin-top: 3px;
-      font-size: 12px;
-      color: var(--text-muted);
-    }
-    .prev-perf-max {
-      color: #fcd34d;
-      font-weight: 650;
-    }
-    .exo-note-input {
-      margin-bottom: 10px;
-      padding: 7px 10px;
-      font-size: 12.5px;
+    .prev-perf-line { margin-top: 3px; font-size: 12px; color: var(--text-muted); }
+    .prev-perf-max { color: #fcd34d; font-weight: 650; }
+    .exo-note-input { margin-bottom: 10px; padding: 7px 10px; font-size: 12.5px; background: var(--bg-surface-2); }
+    .exo-rename-row { display: flex; gap: 6px; margin-bottom: 10px; }
+
+    .sets-dropdown-header {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px 12px;
+      margin-bottom: 8px;
       background: var(--bg-surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 700;
     }
+    .sets-preview-pill { font-size: 12px; color: #93c5fd; font-weight: 650; }
 
     .set-card { background: var(--bg-surface-2); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 10px; margin-bottom: 8px; }
     .set-card.warmup { background: rgba(245, 158, 11, 0.06); border-color: rgba(245, 158, 11, 0.45); }
@@ -444,7 +450,6 @@
         { id: "ex-pec-pullover-haltere", name: "Pull-over haltère travers banc", primaryMuscle: "Pectoraux", equipment: "Haltère", defaultRestSec: 90 },
         { id: "ex-pec-dips", name: "Dips pectoraux lestés (Bas)", primaryMuscle: "Pectoraux", equipment: "Poids de corps", defaultRestSec: 120 },
         { id: "ex-pec-pompes-lestees", name: "Pompes lestées", primaryMuscle: "Pectoraux", equipment: "Poids de corps", defaultRestSec: 90 },
-
         { id: "ex-dos-row-barre", name: "Rowing barre buste penché", primaryMuscle: "Dos", equipment: "Barre", defaultRestSec: 120 },
         { id: "ex-dos-tbar", name: "Rowing T-Bar / Landmine", primaryMuscle: "Dos", equipment: "Barre", defaultRestSec: 120 },
         { id: "ex-dos-sdt", name: "Soulevé de terre traditionnel", primaryMuscle: "Dos", equipment: "Barre", defaultRestSec: 180 },
@@ -454,7 +459,6 @@
         { id: "ex-dos-pullover", name: "Pull-over poulie haute", primaryMuscle: "Dos", equipment: "Poulie", defaultRestSec: 90 },
         { id: "ex-dos-tirage-neutre", name: "Tirage vertical prise neutre", primaryMuscle: "Dos", equipment: "Poulie", defaultRestSec: 120 },
         { id: "ex-dos-tractions", name: "Tractions pronation", primaryMuscle: "Dos", equipment: "Poids de corps", defaultRestSec: 150 },
-
         { id: "ex-ep-militaire-barre", name: "Développé militaire barre", primaryMuscle: "Épaules", equipment: "Barre", defaultRestSec: 150 },
         { id: "ex-ep-militaire-halteres", name: "Développé militaire haltères", primaryMuscle: "Épaules", equipment: "Haltère", defaultRestSec: 120 },
         { id: "ex-ep-elev-lat", name: "Élévations latérales haltères", primaryMuscle: "Épaules", equipment: "Haltère", defaultRestSec: 90 },
@@ -462,34 +466,27 @@
         { id: "ex-ep-elev-poulie", name: "Élévations latérales poulie", primaryMuscle: "Épaules", equipment: "Poulie", defaultRestSec: 90 },
         { id: "ex-ep-facepull", name: "Face pull poulie haute", primaryMuscle: "Épaules", equipment: "Poulie", defaultRestSec: 75 },
         { id: "ex-ep-oiseau", name: "Oiseau / Reverse pec deck", primaryMuscle: "Épaules", equipment: "Machine", defaultRestSec: 90 },
-
         { id: "ex-bi-barre", name: "Curl barre droite / EZ", primaryMuscle: "Biceps", equipment: "Barre", defaultRestSec: 90 },
         { id: "ex-bi-incline", name: "Curl incliné haltères", primaryMuscle: "Biceps", equipment: "Haltère", defaultRestSec: 90 },
         { id: "ex-bi-marteau", name: "Curl marteau", primaryMuscle: "Biceps", equipment: "Haltère", defaultRestSec: 90 },
         { id: "ex-bi-larry-scott", name: "Curl pupitre / Larry Scott", primaryMuscle: "Biceps", equipment: "Machine", defaultRestSec: 90 },
         { id: "ex-bi-poulie-basse", name: "Curl poulie basse barre", primaryMuscle: "Biceps", equipment: "Poulie", defaultRestSec: 75 },
-
         { id: "ex-tri-barre-front", name: "Barre au front (Skullcrusher)", primaryMuscle: "Triceps", equipment: "Barre", defaultRestSec: 120 },
         { id: "ex-tri-poulie", name: "Extension triceps poulie corde", primaryMuscle: "Triceps", equipment: "Poulie", defaultRestSec: 90 },
         { id: "ex-tri-barre-poulie", name: "Extension triceps poulie barre droite", primaryMuscle: "Triceps", equipment: "Poulie", defaultRestSec: 90 },
         { id: "ex-tri-nuque", name: "Extension triceps au-dessus de la tête", primaryMuscle: "Triceps", equipment: "Poulie", defaultRestSec: 90 },
-
         { id: "ex-quad-squat", name: "Squat barre nuque", primaryMuscle: "Quadriceps", equipment: "Barre", defaultRestSec: 180 },
         { id: "ex-quad-fentes", name: "Fentes bulgares / haltères", primaryMuscle: "Quadriceps", equipment: "Haltère", defaultRestSec: 120 },
         { id: "ex-quad-presse", name: "Presse à cuisses", primaryMuscle: "Quadriceps", equipment: "Machine", defaultRestSec: 150 },
         { id: "ex-quad-extension", name: "Leg extension", primaryMuscle: "Quadriceps", equipment: "Machine", defaultRestSec: 90 },
         { id: "ex-quad-hack", name: "Hack squat machine", primaryMuscle: "Quadriceps", equipment: "Machine", defaultRestSec: 150 },
-
         { id: "ex-ischio-rdl", name: "Soulevé de terre roumain", primaryMuscle: "Ischio-jambiers", equipment: "Barre", defaultRestSec: 150 },
         { id: "ex-ischio-goodmorning", name: "Good morning barre", primaryMuscle: "Ischio-jambiers", equipment: "Barre", defaultRestSec: 120 },
         { id: "ex-ischio-curl", name: "Leg curl allongé / assis", primaryMuscle: "Ischio-jambiers", equipment: "Machine", defaultRestSec: 90 },
-
         { id: "ex-fess-hipthrust", name: "Hip thrust barre", primaryMuscle: "Fessiers", equipment: "Barre", defaultRestSec: 150 },
         { id: "ex-fess-kickback", name: "Kickback poulie / machine", primaryMuscle: "Fessiers", equipment: "Poulie", defaultRestSec: 75 },
-
         { id: "ex-mollets-debout", name: "Extensions mollets machine", primaryMuscle: "Mollets", equipment: "Machine", defaultRestSec: 90 },
         { id: "ex-mollets-assis", name: "Extensions mollets assis", primaryMuscle: "Mollets", equipment: "Machine", defaultRestSec: 75 },
-
         { id: "ex-abdos-crunch", name: "Crunch poulie haute", primaryMuscle: "Abdos", equipment: "Poulie", defaultRestSec: 75 },
         { id: "ex-abdos-releve-jambes", name: "Relevé de jambes suspendu", primaryMuscle: "Abdos", equipment: "Poids de corps", defaultRestSec: 75 }
       ];
@@ -525,7 +522,10 @@
         confirmDeleteHistoryId: null,
         confirmCancelWorkout: false,
         editingSessionName: false,
+        editingExerciseName: false,
+        setsExpanded: true,
         showRestEditor: false,
+        sleepPopupData: null,
         recapData: null,
         showFreeBuilder: false,
         freeSessionName: "Séance libre",
@@ -571,6 +571,8 @@
     let calLongPressFired = false;
     let scrubInterval = null;
     let scrubStepSec = 0;
+    let wakeLockSentinel = null;
+    let hiddenAtTs = 0;
 
     function sanitizeTransientState(st) {
       return {
@@ -587,6 +589,8 @@
         confirmDeleteHistoryId: null,
         confirmCancelWorkout: false,
         editingSessionName: false,
+        editingExerciseName: false,
+        sleepPopupData: null,
         showRestEditor: false,
         restTimer: {
           ...(st.restTimer || { durationSec: 150, accumulatedRestSec: 0 }),
@@ -599,6 +603,58 @@
     }
 
     function persist() { StorageRepository.saveState(sanitizeTransientState(appState)); }
+
+    async function requestWakeLockIfNeeded() {
+      try {
+        if (!appState.activeWorkout || document.visibilityState !== "visible") return;
+        if ("wakeLock" in navigator && !wakeLockSentinel) {
+          wakeLockSentinel = await navigator.wakeLock.request("screen");
+          wakeLockSentinel.addEventListener("release", () => { wakeLockSentinel = null; });
+        }
+      } catch {}
+    }
+
+    async function releaseWakeLock() {
+      try {
+        if (wakeLockSentinel) {
+          await wakeLockSentinel.release();
+          wakeLockSentinel = null;
+        }
+      } catch {}
+    }
+
+    function sendSleepNotification(title, body) {
+      try {
+        if (!("Notification" in window)) return;
+        if (Notification.permission === "granted") {
+          new Notification(title, { body, tag: "ironlog-rest" });
+        }
+      } catch {}
+    }
+
+    function rankMusclesBySessionName(muscles, sessionName) {
+      const txt = String(sessionName || "").toLowerCase();
+      const order = [];
+      const addIfMatch = (regex, muscle) => {
+        if (regex.test(txt) && muscles.includes(muscle) && !order.includes(muscle)) order.push(muscle);
+      };
+      addIfMatch(/\b(dos|back|tirage|rowing)\b/, "Dos");
+      addIfMatch(/\b(bicep|biscep|curl)\b/, "Biceps");
+      addIfMatch(/\b(pec|poitrine|bench|push)\b/, "Pectoraux");
+      addIfMatch(/\b(epaule|épaule|delt|militaire)\b/, "Épaules");
+      addIfMatch(/\b(tricep|tri)\b/, "Triceps");
+      addIfMatch(/\b(bas|jambe|leg|quad|squat|lower)\b/, "Quadriceps");
+      addIfMatch(/\b(ischio|rdl)\b/, "Ischio-jambiers");
+      addIfMatch(/\b(fess|glute|hip)\b/, "Fessiers");
+      addIfMatch(/\b(mollet|calf)\b/, "Mollets");
+      addIfMatch(/\b(abdo|abs|gainage)\b/, "Abdos");
+      muscles.forEach((m) => { if (!order.includes(m)) order.push(m); });
+      return order;
+    }
+
+    function getActiveWorkoutExerciseIds() {
+      return new Set((appState.activeWorkout?.items || []).map((it) => it.exerciseId));
+    }
 
     function formatDuration(sec) {
       const s = Math.max(0, Math.floor(sec || 0));
@@ -630,9 +686,7 @@
     }
 
     function playRestAlert() {
-      try {
-        if (navigator.vibrate) navigator.vibrate([180, 90, 180]);
-      } catch {}
+      try { if (navigator.vibrate) navigator.vibrate([180, 90, 180]); } catch {}
       try {
         const AudioCtx = window.AudioContext || window.webkitAudioContext;
         if (!AudioCtx) return;
@@ -676,7 +730,6 @@
       let lastText = null;
       let maxWeight = 0;
       let maxWeightReps = 0;
-
       for (let i = appState.history.length - 1; i >= 0; i--) {
         const sess = appState.history[i];
         const found = (sess.exercises || []).find((e) => e.exerciseId === exerciseId);
@@ -698,11 +751,8 @@
           });
         }
       }
-
       if (!lastText) return null;
-      const maxLabel = maxWeight > 0
-        ? `🏆 1RM : ${maxWeight}kg${maxWeightReps ? `×${maxWeightReps}` : ""}`
-        : "";
+      const maxLabel = maxWeight > 0 ? `🏆 1RM : ${maxWeight}kg${maxWeightReps ? `×${maxWeightReps}` : ""}` : "";
       return { lastText, maxLabel };
     }
 
@@ -711,11 +761,7 @@
         const sess = appState.history[i];
         const found = (sess.exercises || []).find((e) => e.exerciseId === exerciseId);
         if (found && Array.isArray(found.sets) && found.sets.length > 0) {
-          return found.sets.map((s) => ({
-            isWarmup: Boolean(s.isWarmup),
-            weight: Number(s.weight) || 0,
-            reps: Number(s.reps) || 0
-          }));
+          return found.sets.map((s) => ({ isWarmup: Boolean(s.isWarmup), weight: Number(s.weight) || 0, reps: Number(s.reps) || 0 }));
         }
       }
       return null;
@@ -726,12 +772,7 @@
       if (Array.isArray(templateSets) && templateSets.length > 0) {
         return templateSets.map((s, idx) => {
           const prev = prevSets && prevSets[idx] ? prevSets[idx] : null;
-          return {
-            isWarmup: Boolean(s.isWarmup),
-            weight: prev ? prev.weight : (s.weight ?? 0),
-            reps: prev ? prev.reps : (s.reps ?? 8),
-            completed: false
-          };
+          return { isWarmup: Boolean(s.isWarmup), weight: prev ? prev.weight : (s.weight ?? 0), reps: prev ? prev.reps : (s.reps ?? 8), completed: false };
         });
       }
       if (prevSets && prevSets.length > 0) {
@@ -750,27 +791,13 @@
       const items = (templateSession.items || []).map((it, idx) => {
         const ex = appState.exercises.find((e) => e.id === it.exerciseId) || { id: it.exerciseId, name: "Exercice", primaryMuscle: "Autre" };
         const baseRest = it.restSec || ex.defaultRestSec || 120;
-        return {
-          uid: `wexo-${Date.now()}-${idx}`,
-          exerciseId: ex.id,
-          exerciseName: ex.name,
-          primaryMuscle: ex.primaryMuscle,
-          note: it.note || "",
-          restSec: baseRest,
-          initialRestSec: baseRest,
-          sets: buildSetsForExercise(ex.id, it.sets)
-        };
+        return { uid: `wexo-${Date.now()}-${idx}`, exerciseId: ex.id, exerciseName: ex.name, primaryMuscle: ex.primaryMuscle, note: it.note || "", restSec: baseRest, initialRestSec: baseRest, sets: buildSetsForExercise(ex.id, it.sets) };
       });
-      appState.activeWorkout = {
-        sessionId: templateSession.id || `custom-${Date.now()}`,
-        sessionName: templateSession.name || "Séance",
-        startedAt: Date.now(),
-        hideTimer: false,
-        currentExerciseIndex: 0,
-        items
-      };
+      appState.activeWorkout = { sessionId: templateSession.id || `custom-${Date.now()}`, sessionName: templateSession.name || "Séance", startedAt: Date.now(), hideTimer: false, currentExerciseIndex: 0, items };
       appState.confirmCancelWorkout = false;
       appState.editingSessionName = false;
+      appState.editingExerciseName = false;
+      appState.setsExpanded = true;
       appState.showRestEditor = false;
       appState.restTimer.durationSec = items[0]?.initialRestSec || 150;
       appState.restTimer.running = false;
@@ -784,12 +811,14 @@
       appState.showCalendarAddForm = false;
       appState.showMusclePickerModal = false;
       persist();
+      requestWakeLockIfNeeded();
       render();
     }
 
     function openMusclePickerForFreeSession() {
       const name = (document.getElementById("free-session-name")?.value || appState.freeSessionName || "Séance libre").trim();
-      const muscles = [...new Set((appState.exercises || []).map((e) => e.primaryMuscle || "Autre"))];
+      const rawMuscles = [...new Set((appState.exercises || []).map((e) => e.primaryMuscle || "Autre"))];
+      const muscles = rankMusclesBySessionName(rawMuscles, name);
       appState.freeSessionName = name || "Séance libre";
       appState.musclePickerTarget = "free_session";
       appState.activeMuscleTab = muscles[0] || "Pectoraux";
@@ -802,10 +831,12 @@
 
     function cancelActiveWorkoutConfirmed() {
       stopScrubLoop();
+      releaseWakeLock();
       document.title = baseTitle;
       appState.activeWorkout = null;
       appState.confirmCancelWorkout = false;
       appState.editingSessionName = false;
+      appState.editingExerciseName = false;
       appState.showRestEditor = false;
       appState.restTimer.running = false;
       appState.restTimer.endTimestamp = null;
@@ -837,6 +868,7 @@
       rt.endTimestamp = Date.now() + rem * 1000;
       rt.pausedRemainingSec = null;
       persist();
+      requestWakeLockIfNeeded();
       render();
     }
 
@@ -870,19 +902,13 @@
         nextSec = Math.max(0, (rt.durationSec || 0) + deltaSec);
         rt.durationSec = nextSec;
       }
-      if (curExo) {
-        curExo.restSec = nextSec;
-        curExo.initialRestSec = nextSec;
-      }
+      if (curExo) { curExo.restSec = nextSec; curExo.initialRestSec = nextSec; }
       persist();
       render();
     }
 
     function stopScrubLoop() {
-      if (scrubInterval) {
-        clearInterval(scrubInterval);
-        scrubInterval = null;
-      }
+      if (scrubInterval) { clearInterval(scrubInterval); scrubInterval = null; }
       scrubStepSec = 0;
       const thumb = document.getElementById("restScrubThumb");
       if (thumb) thumb.style.transform = "translateX(0px)";
@@ -890,6 +916,7 @@
 
     function finishActiveWorkout() {
       stopScrubLoop();
+      releaseWakeLock();
       document.title = baseTitle;
       const aw = appState.activeWorkout;
       if (!aw) return;
@@ -898,27 +925,12 @@
       const existing = existingIdx !== -1 ? appState.history[existingIdx] : null;
       const entryDate = existing ? existing.date : toIsoDate();
       const isPastDay = entryDate < toIsoDate();
-
       let durationSec = 0;
-      if (aw.hideTimer) {
-        durationSec = aw.manualDurationMin ? aw.manualDurationMin * 60 : (existing?.durationSec || 0);
-      } else if (isPastDay) {
-        durationSec = existing?.durationSec || 0;
-      } else {
-        durationSec = Math.max(10, Math.round((Date.now() - aw.startedAt) / 1000));
-      }
-
+      if (aw.hideTimer) durationSec = aw.manualDurationMin ? aw.manualDurationMin * 60 : (existing?.durationSec || 0);
+      else if (isPastDay) durationSec = existing?.durationSec || 0;
+      else durationSec = Math.max(10, Math.round((Date.now() - aw.startedAt) / 1000));
       const completedExercisesCount = aw.items.filter((it) => it.sets.some((s) => s.completed)).length;
-      const entry = {
-        id: existing ? aw.sessionId : `hist-${Date.now()}`,
-        date: entryDate,
-        sessionName: aw.sessionName,
-        durationSec,
-        restTakenSec: appState.restTimer.accumulatedRestSec || 0,
-        plannedExercisesCount: aw.items.length,
-        completedExercisesCount,
-        exercises: aw.items
-      };
+      const entry = { id: existing ? aw.sessionId : `hist-${Date.now()}`, date: entryDate, sessionName: aw.sessionName, durationSec, restTakenSec: appState.restTimer.accumulatedRestSec || 0, plannedExercisesCount: aw.items.length, completedExercisesCount, exercises: aw.items };
       if (existingIdx !== -1) appState.history[existingIdx] = entry;
       else appState.history.push(entry);
       appState.selectedCalendarDate = entry.date;
@@ -926,6 +938,7 @@
       appState.activeWorkout = null;
       appState.confirmCancelWorkout = false;
       appState.editingSessionName = false;
+      appState.editingExerciseName = false;
       appState.showRestEditor = false;
       appState.restTimer.pausedRemainingSec = null;
       appState.restTimer.alertFired = false;
@@ -940,18 +953,11 @@
       const items = (hist.exercises || []).length
         ? hist.exercises.map((it) => ({ ...it, note: it.note || "", initialRestSec: it.initialRestSec ?? it.restSec ?? 120 }))
         : [{ uid: `r-${Date.now()}`, exerciseId: "ex-pec-plat-barre", exerciseName: "Développé couché barre (Milieu)", primaryMuscle: "Pectoraux", note: "", restSec: 120, initialRestSec: 120, sets: buildSetsForExercise("ex-pec-plat-barre", null) }];
-
-      appState.activeWorkout = {
-        sessionId: hist.id,
-        sessionName: hist.sessionName,
-        startedAt: Date.now() - (hist.durationSec || 0) * 1000,
-        hideTimer: isPastDay,
-        manualDurationMin: Math.round((hist.durationSec || 0) / 60),
-        currentExerciseIndex: 0,
-        items
-      };
+      appState.activeWorkout = { sessionId: hist.id, sessionName: hist.sessionName, startedAt: Date.now() - (hist.durationSec || 0) * 1000, hideTimer: isPastDay, manualDurationMin: Math.round((hist.durationSec || 0) / 60), currentExerciseIndex: 0, items };
       appState.confirmCancelWorkout = false;
       appState.editingSessionName = false;
+      appState.editingExerciseName = false;
+      appState.setsExpanded = true;
       appState.showRestEditor = false;
       appState.restTimer.durationSec = items[0]?.initialRestSec || 120;
       appState.restTimer.running = false;
@@ -967,6 +973,7 @@
       appState.recapData = null;
       appState.activeTab = "seance";
       persist();
+      requestWakeLockIfNeeded();
       render();
     }
 
@@ -995,6 +1002,7 @@
       appState.showCalendarAddForm = false;
       appState.confirmCancelWorkout = false;
       appState.editingSessionName = false;
+      appState.editingExerciseName = false;
       appState.activeWorkout = { sessionId: histId, sessionName: chosen.name, startedAt: Date.now(), hideTimer: true, manualDurationMin: 0, currentExerciseIndex: 0, items };
       persist();
       render();
@@ -1003,7 +1011,8 @@
     function openMusclePickerForCalendarSession() {
       const name = (document.getElementById("cal-add-name")?.value || appState.calendarDraftName || "").trim();
       if (!name) return;
-      const muscles = [...new Set((appState.exercises || []).map((e) => e.primaryMuscle || "Autre"))];
+      const rawMuscles = [...new Set((appState.exercises || []).map((e) => e.primaryMuscle || "Autre"))];
+      const muscles = rankMusclesBySessionName(rawMuscles, name);
       appState.calendarDraftName = name;
       appState.musclePickerTarget = "calendar_session";
       appState.activeMuscleTab = muscles[0] || "Pectoraux";
@@ -1015,7 +1024,8 @@
 
     function openMusclePickerForActiveWorkout() {
       if (!appState.activeWorkout) return;
-      const muscles = [...new Set((appState.exercises || []).map((e) => e.primaryMuscle || "Autre"))];
+      const rawMuscles = [...new Set((appState.exercises || []).map((e) => e.primaryMuscle || "Autre"))];
+      const muscles = rankMusclesBySessionName(rawMuscles, appState.activeWorkout.sessionName);
       appState.musclePickerTarget = "active_workout";
       appState.activeMuscleTab = muscles[0] || "Pectoraux";
       appState.activeEquipmentFilter = null;
@@ -1025,22 +1035,17 @@
     }
 
     function confirmMusclePickedSession() {
-      const picked = (appState.calendarPickedExerciseIds || []).map((id) => appState.exercises.find((e) => e.id === id)).filter(Boolean);
+      const existingIds = appState.musclePickerTarget === "active_workout" ? getActiveWorkoutExerciseIds() : new Set();
+      const picked = (appState.calendarPickedExerciseIds || [])
+        .filter((id) => !existingIds.has(id))
+        .map((id) => appState.exercises.find((e) => e.id === id))
+        .filter(Boolean);
 
       if (appState.musclePickerTarget === "free_session") {
         const chosen = picked.length ? picked : [appState.exercises[0]].filter(Boolean);
         const items = chosen.map((ex, idx) => {
           const baseRest = ex.defaultRestSec || 120;
-          return {
-            uid: `free-${Date.now()}-${idx}`,
-            exerciseId: ex.id,
-            exerciseName: ex.name,
-            primaryMuscle: ex.primaryMuscle,
-            note: "",
-            restSec: baseRest,
-            initialRestSec: baseRest,
-            sets: buildSetsForExercise(ex.id, null)
-          };
+          return { uid: `free-${Date.now()}-${idx}`, exerciseId: ex.id, exerciseName: ex.name, primaryMuscle: ex.primaryMuscle, note: "", restSec: baseRest, initialRestSec: baseRest, sets: buildSetsForExercise(ex.id, null) };
         });
         appState.activeWorkout = { sessionId: `free-${Date.now()}`, sessionName: (appState.freeSessionName || "Séance libre").trim(), startedAt: Date.now(), hideTimer: false, currentExerciseIndex: 0, items };
         appState.restTimer.durationSec = items[0]?.initialRestSec || 120;
@@ -1051,9 +1056,12 @@
         appState.calendarPickedExerciseIds = [];
         appState.confirmCancelWorkout = false;
         appState.editingSessionName = false;
+        appState.editingExerciseName = false;
+        appState.setsExpanded = true;
         appState.showRestEditor = false;
         appState.recapData = null;
         persist();
+        requestWakeLockIfNeeded();
         render();
         return;
       }
@@ -1062,16 +1070,7 @@
         const aw = appState.activeWorkout;
         const added = picked.map((ex, idx) => {
           const baseRest = ex.defaultRestSec || 120;
-          return {
-            uid: `add-${ex.id}-${Date.now()}-${idx}`,
-            exerciseId: ex.id,
-            exerciseName: ex.name,
-            primaryMuscle: ex.primaryMuscle,
-            note: "",
-            restSec: baseRest,
-            initialRestSec: baseRest,
-            sets: buildSetsForExercise(ex.id, null)
-          };
+          return { uid: `add-${ex.id}-${Date.now()}-${idx}`, exerciseId: ex.id, exerciseName: ex.name, primaryMuscle: ex.primaryMuscle, note: "", restSec: baseRest, initialRestSec: baseRest, sets: buildSetsForExercise(ex.id, null) };
         });
         if (added.length) {
           const prevLen = aw.items.length;
@@ -1091,16 +1090,7 @@
       const name = (appState.calendarDraftName || "Séance").trim();
       const items = (picked.length ? picked : [appState.exercises[0]]).filter(Boolean).map((ex, idx) => {
         const baseRest = ex.defaultRestSec || 120;
-        return {
-          uid: `p-${ex.id}-${Date.now()}-${idx}`,
-          exerciseId: ex.id,
-          exerciseName: ex.name,
-          primaryMuscle: ex.primaryMuscle,
-          note: "",
-          restSec: baseRest,
-          initialRestSec: baseRest,
-          sets: buildSetsForExercise(ex.id, null)
-        };
+        return { uid: `p-${ex.id}-${Date.now()}-${idx}`, exerciseId: ex.id, exerciseName: ex.name, primaryMuscle: ex.primaryMuscle, note: "", restSec: baseRest, initialRestSec: baseRest, sets: buildSetsForExercise(ex.id, null) };
       });
       const histId = `hist-${Date.now()}`;
       appState.history.push({ id: histId, date: dateIso, sessionName: name, durationSec: 0, restTakenSec: 0, plannedExercisesCount: items.length, completedExercisesCount: 0, exercises: items });
@@ -1112,6 +1102,8 @@
       appState.showCalendarAddForm = false;
       appState.confirmCancelWorkout = false;
       appState.editingSessionName = false;
+      appState.editingExerciseName = false;
+      appState.setsExpanded = true;
       appState.showRestEditor = false;
       appState.calendarDraftName = "";
       appState.calendarPickedExerciseIds = [];
@@ -1133,7 +1125,6 @@
       }
       const sessionsForSelected = appState.history.filter((h) => h.date === activeIso);
       const latestSessionOnDay = sessionsForSelected[sessionsForSelected.length - 1] || null;
-
       return `
         <div class="card card-compact calendar-no-select" oncontextmenu="event.preventDefault(); openMonthModal('${activeIso}');">
           <div class="row-between" style="margin-bottom:6px;">
@@ -1145,34 +1136,10 @@
               const isToday = d.iso === todayIso;
               const isSelected = Boolean(appState.selectedCalendarDate) && appState.selectedCalendarDate === d.iso;
               const ringClass = isSelected ? "selected" : (isToday ? "today" : "");
-              return `
-                <button
-                  type="button"
-                  data-iso="${d.iso}"
-                  class="day-pill ${d.isDone ? "done" : ""} ${ringClass}"
-                  onpointerdown="startCalLongPress('${d.iso}')"
-                  onpointerup="cancelCalLongPress()"
-                  onpointercancel="cancelCalLongPress()"
-                  onpointerleave="cancelCalLongPress()"
-                  onclick="handleCalPillClick('${d.iso}')"
-                  ondblclick="openMonthModal('${d.iso}')"
-                >
-                  <span class="day-name">${d.dayName}</span>
-                  <span class="day-num">${d.dayNum}</span>
-                </button>
-              `;
+              return `<button type="button" data-iso="${d.iso}" class="day-pill ${d.isDone ? "done" : ""} ${ringClass}" onpointerdown="startCalLongPress('${d.iso}')" onpointerup="cancelCalLongPress()" onpointercancel="cancelCalLongPress()" onpointerleave="cancelCalLongPress()" onclick="handleCalPillClick('${d.iso}')" ondblclick="openMonthModal('${d.iso}')"><span class="day-name">${d.dayName}</span><span class="day-num">${d.dayNum}</span></button>`;
             }).join("")}
           </div>
-          <div
-            class="day-session-note"
-            title="Clic : ouvrir le jour • Maintien ou double-clic : calendrier complet"
-            onpointerdown="startCalLongPress('${activeIso}')"
-            onpointerup="cancelCalLongPress()"
-            onpointercancel="cancelCalLongPress()"
-            onpointerleave="cancelCalLongPress()"
-            onclick="handleCalPillClick('${activeIso}')"
-            ondblclick="openMonthModal('${activeIso}')"
-          >
+          <div class="day-session-note" title="Clic : ouvrir le jour • Maintien ou double-clic : calendrier complet" onpointerdown="startCalLongPress('${activeIso}')" onpointerup="cancelCalLongPress()" onpointercancel="cancelCalLongPress()" onpointerleave="cancelCalLongPress()" onclick="handleCalPillClick('${activeIso}')" ondblclick="openMonthModal('${activeIso}')">
             <span>${latestSessionOnDay ? `<strong>${toShortDate(activeIso)}</strong> — ${sessionsForSelected.map((s) => escapeHtml(s.sessionName)).join(" • ")}` : `${toShortDate(activeIso)} — Aucune séance`}</span>
           </div>
         </div>
@@ -1190,7 +1157,6 @@
       const offset = (firstDay.getDay() + 6) % 7;
       const monthLabel = firstDay.toLocaleDateString("fr-FR", { month: "long", year: "numeric" });
       const weekLabels = ["Lun", "Mar", "Mer", "Jeu", "Ven", "Sam", "Dim"];
-
       const cells = [];
       for (let i = 0; i < offset; i++) cells.push('<div class="month-cell empty"></div>');
       for (let day = 1; day <= lastDay.getDate(); day++) {
@@ -1201,25 +1167,7 @@
         const ringClass = isSel ? "selected" : (isToday ? "today" : "");
         cells.push(`<button type="button" class="month-cell ${hasSession ? "done" : ""} ${ringClass}" onclick="selectMonthDay('${iso}')">${day}</button>`);
       }
-
-      return `
-        <div class="modal-backdrop" onclick="closeMonthModal()">
-          <div class="modal-card modal-compact" onclick="event.stopPropagation()">
-            <div class="row-between" style="margin-bottom:10px;">
-              <h3 class="card-title" style="text-transform:capitalize;">${escapeHtml(monthLabel)}</h3>
-              <div class="row-flex">
-                <button type="button" class="btn-ghost btn-sm" onclick="shiftMonthModal(-1)">‹</button>
-                <button type="button" class="btn-ghost btn-sm" onclick="shiftMonthModal(1)">›</button>
-                <button type="button" class="btn-ghost btn-sm" onclick="closeMonthModal()">✕</button>
-              </div>
-            </div>
-            <div class="month-grid-head">
-              ${weekLabels.map((l) => `<span class="dim">${l}</span>`).join("")}
-            </div>
-            <div class="month-grid">${cells.join("")}</div>
-          </div>
-        </div>
-      `;
+      return `<div class="modal-backdrop" onclick="closeMonthModal()"><div class="modal-card modal-compact" onclick="event.stopPropagation()"><div class="row-between" style="margin-bottom:10px;"><h3 class="card-title" style="text-transform:capitalize;">${escapeHtml(monthLabel)}</h3><div class="row-flex"><button type="button" class="btn-ghost btn-sm" onclick="shiftMonthModal(-1)">‹</button><button type="button" class="btn-ghost btn-sm" onclick="shiftMonthModal(1)">›</button><button type="button" class="btn-ghost btn-sm" onclick="closeMonthModal()">✕</button></div></div><div class="month-grid-head">${weekLabels.map((l) => `<span class="dim">${l}</span>`).join("")}</div><div class="month-grid">${cells.join("")}</div></div></div>`;
     }
 
     function renderCalendarDayModal() {
@@ -1228,57 +1176,8 @@
       const sessions = appState.history.filter((h) => h.date === iso);
       const allProg = getAllProgramSessions();
       const selectedProgId = appState.calendarSelectedProgramSessionId || (allProg[0]?.id || "");
-
       return `
-        <div class="modal-backdrop" onclick="closeCalendarDayModal()">
-          <div class="modal-card modal-compact" onclick="event.stopPropagation()">
-            <div class="row-between" style="margin-bottom:10px;">
-              <h3 class="card-title">${toShortDate(iso)}</h3>
-              <button type="button" class="btn-ghost btn-sm" onclick="closeCalendarDayModal()">✕</button>
-            </div>
-            <div class="cal-day-list">
-              ${sessions.length ? sessions.map((s) => {
-                const isConfirm = appState.inlineConfirmDeleteId === s.id;
-                return `
-                  <div class="cal-day-row" title="Double-clique pour reprendre la séance" onclick="handleHistoryRowClick('${s.id}')" ondblclick="reopenHistorySessionAsWorkout('${s.id}')">
-                    <div>
-                      <div class="cal-day-name">${escapeHtml(s.sessionName)}</div>
-                      <div class="cal-day-dur">${formatMinutesLabel(s.durationSec)}</div>
-                    </div>
-                    <div class="row-flex" onclick="event.stopPropagation()">
-                      <button type="button" class="btn-sm badge-blue" onclick="reopenHistorySessionAsWorkout('${s.id}')">Reprendre</button>
-                      ${isConfirm ? `<button type="button" class="btn-sm btn-danger" onclick="deleteHistorySessionConfirmed('${s.id}')">Confirmer</button>` : `<button type="button" class="btn-sm btn-danger" onclick="askInlineDeleteHistory('${s.id}')">🗑</button>`}
-                    </div>
-                  </div>
-                `;
-              }).join("") : `<div class="muted" style="text-align:center;padding:10px 4px;">Aucune séance ce jour-là.</div>`}
-            </div>
-            <button type="button" class="btn-primary" style="width:100%;" onclick="toggleCalendarAddForm()">${appState.showCalendarAddForm ? "Fermer l'ajout" : "+ Ajouter une séance"}</button>
-            ${appState.showCalendarAddForm ? `
-              <div class="cal-add-box">
-                <div class="row-flex">
-                  <button type="button" class="btn-sm ${appState.calendarAddMode === "program" ? "badge-blue" : "btn-ghost"}" onclick="setCalendarAddMode('program')">Programme enregistré</button>
-                  <button type="button" class="btn-sm ${appState.calendarAddMode === "custom" ? "badge-blue" : "btn-ghost"}" onclick="setCalendarAddMode('custom')">Séance libre</button>
-                </div>
-                ${appState.calendarAddMode === "program" ? `
-                  <select onchange="appState.calendarSelectedProgramSessionId = this.value; persist();">
-                    ${allProg.map((ps) => `<option value="${ps.id}" ${ps.id === selectedProgId ? "selected" : ""}>${escapeHtml(ps.name)}</option>`).join("")}
-                  </select>
-                  <div class="row-flex" style="justify-content:flex-end;">
-                    <button type="button" class="btn-ghost btn-sm" onclick="toggleCalendarAddForm()">Annuler</button>
-                    <button type="button" class="btn-primary btn-sm" onclick="addProgramSessionOnCalendarDay()">Valider</button>
-                  </div>
-                ` : `
-                  <input id="cal-add-name" type="text" placeholder="Nom (ex. Push)" value="${escapeHtml(appState.calendarDraftName || "")}" oninput="appState.calendarDraftName = this.value; persist();" />
-                  <div class="row-flex" style="justify-content:flex-end;">
-                    <button type="button" class="btn-ghost btn-sm" onclick="toggleCalendarAddForm()">Annuler</button>
-                    <button type="button" class="btn-primary btn-sm" onclick="openMusclePickerForCalendarSession()">Valider</button>
-                  </div>
-                `}
-              </div>
-            ` : ""}
-          </div>
-        </div>
+        <div class="modal-backdrop" onclick="closeCalendarDayModal()"><div class="modal-card modal-compact" onclick="event.stopPropagation()"><div class="row-between" style="margin-bottom:10px;"><h3 class="card-title">${toShortDate(iso)}</h3><button type="button" class="btn-ghost btn-sm" onclick="closeCalendarDayModal()">✕</button></div><div class="cal-day-list">${sessions.length ? sessions.map((s) => { const isConfirm = appState.inlineConfirmDeleteId === s.id; return `<div class="cal-day-row" title="Double-clique pour reprendre la séance" onclick="handleHistoryRowClick('${s.id}')" ondblclick="reopenHistorySessionAsWorkout('${s.id}')"><div><div class="cal-day-name">${escapeHtml(s.sessionName)}</div><div class="cal-day-dur">${formatMinutesLabel(s.durationSec)}</div></div><div class="row-flex" onclick="event.stopPropagation()"><button type="button" class="btn-sm badge-blue" onclick="reopenHistorySessionAsWorkout('${s.id}')">Reprendre</button>${isConfirm ? `<button type="button" class="btn-sm btn-danger" onclick="deleteHistorySessionConfirmed('${s.id}')">Confirmer</button>` : `<button type="button" class="btn-sm btn-danger" onclick="askInlineDeleteHistory('${s.id}')">🗑</button>`}</div></div>`; }).join("") : `<div class="muted" style="text-align:center;padding:10px 4px;">Aucune séance ce jour-là.</div>`}</div><button type="button" class="btn-primary" style="width:100%;" onclick="toggleCalendarAddForm()">${appState.showCalendarAddForm ? "Fermer l'ajout" : "+ Ajouter une séance"}</button>${appState.showCalendarAddForm ? `<div class="cal-add-box"><div class="row-flex"><button type="button" class="btn-sm ${appState.calendarAddMode === "program" ? "badge-blue" : "btn-ghost"}" onclick="setCalendarAddMode('program')">Programme enregistré</button><button type="button" class="btn-sm ${appState.calendarAddMode === "custom" ? "badge-blue" : "btn-ghost"}" onclick="setCalendarAddMode('custom')">Séance libre</button></div>${appState.calendarAddMode === "program" ? `<select onchange="appState.calendarSelectedProgramSessionId = this.value; persist();">${allProg.map((ps) => `<option value="${ps.id}" ${ps.id === selectedProgId ? "selected" : ""}>${escapeHtml(ps.name)}</option>`).join("")}</select><div class="row-flex" style="justify-content:flex-end;"><button type="button" class="btn-ghost btn-sm" onclick="toggleCalendarAddForm()">Annuler</button><button type="button" class="btn-primary btn-sm" onclick="addProgramSessionOnCalendarDay()">Valider</button></div>` : `<input id="cal-add-name" type="text" placeholder="Nom (ex. Dos biceps bas)" value="${escapeHtml(appState.calendarDraftName || "")}" oninput="appState.calendarDraftName = this.value; persist();" /><div class="row-flex" style="justify-content:flex-end;"><button type="button" class="btn-ghost btn-sm" onclick="toggleCalendarAddForm()">Annuler</button><button type="button" class="btn-primary btn-sm" onclick="openMusclePickerForCalendarSession()">Valider</button></div>`}</div>` : ""}</div></div>
       `;
     }
 
@@ -1290,13 +1189,16 @@
         if (!grouped[m]) grouped[m] = [];
         grouped[m].push({ ...ex, equipment: inferEquipment(ex) });
       });
-      const muscles = Object.keys(grouped);
+      const rawMuscles = Object.keys(grouped);
+      const contextName = appState.musclePickerTarget === "free_session"
+        ? appState.freeSessionName
+        : (appState.musclePickerTarget === "active_workout" ? appState.activeWorkout?.sessionName : appState.calendarDraftName);
+      const muscles = rankMusclesBySessionName(rawMuscles, contextName);
       const currentMuscle = muscles.includes(appState.activeMuscleTab) ? appState.activeMuscleTab : (muscles[0] || "");
       const muscleExercises = grouped[currentMuscle] || [];
       const activeEquip = appState.activeEquipmentFilter;
-      const filteredExercises = activeEquip
-        ? muscleExercises.filter((ex) => ex.equipment === activeEquip)
-        : muscleExercises;
+      const filteredExercises = activeEquip ? muscleExercises.filter((ex) => ex.equipment === activeEquip) : muscleExercises;
+      const alreadyInWorkoutIds = appState.musclePickerTarget === "active_workout" ? getActiveWorkoutExerciseIds() : new Set();
 
       return `
         <div class="modal-backdrop modal-backdrop-top" onclick="closeMusclePickerModal()">
@@ -1308,65 +1210,53 @@
                 <button type="button" class="btn-ghost btn-sm" onclick="closeMusclePickerModal()">✕</button>
               </div>
             </div>
-
             <div class="muscle-tabs-wrap">
               <div class="muscle-tabs-h no-scrollbar" id="muscleTabsH" role="tablist">
                 ${muscles.map((muscle) => {
                   const count = (grouped[muscle] || []).filter((ex) => appState.calendarPickedExerciseIds.includes(ex.id)).length;
                   const isActive = muscle === currentMuscle;
-                  return `
-                    <button type="button" class="muscle-tab-btn ${isActive ? "active" : ""}" onclick="selectMuscleTab('${escapeHtml(muscle)}')">
-                      ${renderMusclePictogram(muscle)}
-                      <span>${escapeHtml(muscle)}${count ? ` (${count})` : ""}</span>
-                    </button>
-                  `;
+                  return `<button type="button" class="muscle-tab-btn ${isActive ? "active" : ""}" onclick="selectMuscleTab('${escapeHtml(muscle)}')">${renderMusclePictogram(muscle)}<span>${escapeHtml(muscle)}${count ? ` (${count})` : ""}</span></button>`;
                 }).join("")}
               </div>
             </div>
-
             <div class="equip-subtabs no-scrollbar" id="equipSubtabs" role="tablist" aria-label="Catégories d'équipement">
-              <button
-                type="button"
-                class="equip-subtab-btn ${activeEquip === null ? "active" : ""}"
-                onclick="selectEquipmentFilter(null)"
-              >Tous</button>
-              ${EQUIPMENT_CATEGORIES.map((eq) => {
-                const isActive = activeEquip === eq;
-                return `
-                  <button
-                    type="button"
-                    class="equip-subtab-btn ${isActive ? "active" : ""}"
-                    onclick="selectEquipmentFilter('${escapeHtml(eq)}')"
-                  >${escapeHtml(eq)}</button>
-                `;
-              }).join("")}
+              <button type="button" class="equip-subtab-btn ${activeEquip === null ? "active" : ""}" onclick="selectEquipmentFilter(null)">Tous</button>
+              ${EQUIPMENT_CATEGORIES.map((eq) => `<button type="button" class="equip-subtab-btn ${activeEquip === eq ? "active" : ""}" onclick="selectEquipmentFilter('${escapeHtml(eq)}')">${escapeHtml(eq)}</button>`).join("")}
             </div>
-
             <div class="muscle-dropdown-list no-scrollbar" id="muscleExoList">
-              ${
-                filteredExercises.length
-                  ? filteredExercises.map((ex) => {
-                      const active = appState.calendarPickedExerciseIds.includes(ex.id);
-                      return `
-                        <button type="button" class="muscle-exo-item ${active ? "selected" : ""}" onclick="togglePickedExercise('${ex.id}')">
-                          <div class="muscle-exo-left">
-                            ${renderMusclePictogram(ex.primaryMuscle)}
-                            <div>
-                              <div class="cal-day-name">${escapeHtml(ex.name)}</div>
-                              <div class="muscle-exo-sub">${escapeHtml(ex.equipment)}</div>
-                            </div>
-                          </div>
-                          <span class="badge ${active ? "badge-blue" : ""}">${active ? "✓" : "+"}</span>
-                        </button>
-                      `;
-                    }).join("")
-                  : `<div class="muted" style="text-align:center;padding:14px 6px;">Aucun exercice dans cette catégorie pour ${escapeHtml(currentMuscle)}.</div>`
-              }
+              ${filteredExercises.length ? filteredExercises.map((ex) => {
+                const locked = alreadyInWorkoutIds.has(ex.id);
+                const active = appState.calendarPickedExerciseIds.includes(ex.id);
+                return `<button type="button" class="muscle-exo-item ${active ? "selected" : ""} ${locked ? "locked" : ""}" ${locked ? "disabled" : `onclick="togglePickedExercise('${ex.id}')"`}><div class="muscle-exo-left">${renderMusclePictogram(ex.primaryMuscle)}<div><div class="cal-day-name">${escapeHtml(ex.name)}</div><div class="muscle-exo-sub">${escapeHtml(ex.equipment)}</div></div></div><span class="badge ${locked ? "" : (active ? "badge-blue" : "")}">${locked ? "Déjà" : (active ? "✓" : "+")}</span></button>`;
+              }).join("") : `<div class="muted" style="text-align:center;padding:14px 6px;">Aucun exercice dans cette catégorie pour ${escapeHtml(currentMuscle)}.</div>`}
             </div>
-
             <div class="row-between" style="margin-top:12px;">
               <button type="button" class="btn-ghost btn-sm" onclick="closeMusclePickerModal()">Retour</button>
               <button type="button" class="btn-primary btn-sm" onclick="confirmMusclePickedSession()">Enregistrer (${appState.calendarPickedExerciseIds.length})</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderSleepPopupModal() {
+      if (!appState.sleepPopupData) return "";
+      const p = appState.sleepPopupData;
+      return `
+        <div class="modal-backdrop modal-backdrop-top" onclick="closeSleepPopup()">
+          <div class="modal-card modal-compact" onclick="event.stopPropagation()">
+            <div class="row-between" style="margin-bottom:8px;">
+              <h3 class="card-title">Retour de veille • Chrono</h3>
+              <button type="button" class="btn-ghost btn-sm" onclick="closeSleepPopup()">✕</button>
+            </div>
+            <div class="muted" style="margin-bottom:10px;">${escapeHtml(p.sessionName)} — ${escapeHtml(p.exerciseName)}</div>
+            <div class="stat-box" style="text-align:center;margin-bottom:12px;">
+              <div class="dim">Temps restant / dépassement</div>
+              <div class="stat-val" style="font-size:34px;">${formatClockSigned(p.signedSec)}</div>
+            </div>
+            <div class="row-between">
+              <button type="button" class="btn-ghost btn-sm" onclick="closeSleepPopup()">Continuer</button>
+              <button type="button" class="btn-danger btn-sm" onclick="stopRestTimer(); closeSleepPopup();">Couper le chrono</button>
             </div>
           </div>
         </div>
@@ -1381,11 +1271,12 @@
       const stateClass = isOvertime ? "overtime" : isZeroAlert ? "alert-zero" : "";
       const exoRestSec = getInitialRestForExercise(curExo);
       const isPaused = !rt.running && typeof rt.pausedRemainingSec === "number";
+      const remainingSets = (curExo?.sets || []).filter((s) => !s.completed).length;
 
       return `
         <div class="rest-clock ${stateClass}">
           <div class="row-between">
-            <div class="dim">REPOS • ${formatDuration(exoRestSec)}</div>
+            <div class="dim">REPOS • ${formatDuration(exoRestSec)} • ${remainingSets} série${remainingSets > 1 ? "s" : ""} restante${remainingSets > 1 ? "s" : ""}</div>
             <div class="row-flex">
               <button type="button" class="btn-sm" onclick="adjustRestSeconds(-15)">-15s</button>
               <button type="button" class="btn-sm" onclick="adjustRestSeconds(15)">+15s</button>
@@ -1395,37 +1286,9 @@
             </div>
           </div>
           <div class="rest-center-row">
-            <button
-              type="button"
-              class="rest-digits-btn"
-              id="rest-clock-digits"
-              title="Clic : régler • Double-clic : remettre au temps initial"
-              onclick="toggleRestEditor()"
-              ondblclick="resetRestTimerOnDoubleClick()"
-            >${formatClockSigned(signed)}</button>
+            <button type="button" class="rest-digits-btn" id="rest-clock-digits" title="Clic : régler • Double-clic : remettre au temps initial" onclick="toggleRestEditor()" ondblclick="resetRestTimerOnDoubleClick()">${formatClockSigned(signed)}</button>
           </div>
-
-          ${
-            appState.showRestEditor
-              ? `
-            <div class="rest-editor">
-              <div
-                class="rest-scrub-track"
-                id="restScrubTrack"
-                onpointerdown="startRestScrub(event)"
-                onpointermove="moveRestScrub(event)"
-                onpointerup="endRestScrub()"
-                onpointercancel="endRestScrub()"
-              >
-                <span class="rest-scrub-sign">−</span>
-                <span class="rest-scrub-center" id="restScrubLabel">5s au centre • 10s aux bords</span>
-                <span class="rest-scrub-sign">+</span>
-                <div class="rest-scrub-thumb" id="restScrubThumb"></div>
-              </div>
-            </div>
-          `
-              : ""
-          }
+          ${appState.showRestEditor ? `<div class="rest-editor"><div class="rest-scrub-track" id="restScrubTrack" onpointerdown="startRestScrub(event)" onpointermove="moveRestScrub(event)" onpointerup="endRestScrub()" onpointercancel="endRestScrub()"><span class="rest-scrub-sign">−</span><span class="rest-scrub-center" id="restScrubLabel">5s au centre • 10s aux bords</span><span class="rest-scrub-sign">+</span><div class="rest-scrub-thumb" id="restScrubThumb"></div></div></div>` : ""}
         </div>
       `;
     }
@@ -1437,6 +1300,9 @@
         const curExo = aw.items[aw.currentExerciseIndex] || aw.items[0];
         const isLast = aw.currentExerciseIndex >= aw.items.length - 1;
         const prevSummary = curExo ? getLastPerformanceSummary(curExo.exerciseId) : null;
+        const doneCount = (curExo?.sets || []).filter((s) => s.completed).length;
+        const totalCount = (curExo?.sets || []).length;
+        const nextSet = (curExo?.sets || []).find((s) => !s.completed);
         let warmCount = 0, workCount = 0;
 
         return `
@@ -1444,36 +1310,12 @@
             <div class="row-between" style="align-items:flex-start;">
               <div>
                 <div class="dim" style="color:#93c5fd;">${aw.hideTimer ? "SÉANCE AJOUTÉE" : "SÉANCE EN COURS"}</div>
-                ${
-                  appState.editingSessionName
-                    ? `
-                  <div class="session-name-edit">
-                    <input
-                      id="session-name-input"
-                      type="text"
-                      class="session-name-input"
-                      value="${escapeHtml(aw.sessionName)}"
-                      onkeydown="if(event.key==='Enter') saveSessionNameEdit();"
-                    />
-                    <button type="button" class="btn-primary btn-sm" onclick="saveSessionNameEdit()">OK</button>
-                  </div>
-                `
-                    : `
-                  <button type="button" class="session-name-btn" title="Modifier le nom de la séance" onclick="startSessionNameEdit()">
-                    <span>${escapeHtml(aw.sessionName)}</span>
-                    <span class="dim">✎</span>
-                  </button>
-                `
-                }
+                ${appState.editingSessionName ? `<div class="session-name-edit"><input id="session-name-input" type="text" class="session-name-input" value="${escapeHtml(aw.sessionName)}" onkeydown="if(event.key==='Enter') saveSessionNameEdit();" /><button type="button" class="btn-primary btn-sm" onclick="saveSessionNameEdit()">OK</button></div>` : `<button type="button" class="session-name-btn" title="Modifier le nom de la séance" onclick="startSessionNameEdit()"><span>${escapeHtml(aw.sessionName)}</span><span class="dim">✎</span></button>`}
               </div>
               <div class="row-flex" style="align-items:flex-start;">
-                ${aw.hideTimer
-                  ? `<label class="time-field" title="Durée en minutes"><span>Temps</span><input type="text" inputmode="numeric" pattern="[0-9]*" value="${aw.manualDurationMin || ""}" onchange="appState.activeWorkout.manualDurationMin = Math.max(0, Number(String(this.value).replace(/[^0-9]/g, '')) || 0); persist();" /></label>`
-                  : `<span class="badge" id="workout-elapsed">${formatDuration(elapsedSec)}</span>`}
+                ${aw.hideTimer ? `<label class="time-field" title="Durée en minutes"><span>Temps</span><input type="text" inputmode="numeric" pattern="[0-9]*" value="${aw.manualDurationMin || ""}" onchange="appState.activeWorkout.manualDurationMin = Math.max(0, Number(String(this.value).replace(/[^0-9]/g, '')) || 0); persist();" /></label>` : `<span class="badge" id="workout-elapsed">${formatDuration(elapsedSec)}</span>`}
                 <div class="session-actions-col">
-                  ${appState.confirmCancelWorkout
-                    ? `<button type="button" class="btn-danger btn-sm" onclick="cancelActiveWorkoutConfirmed()">Confirmer</button>`
-                    : `<button type="button" class="btn-ghost btn-sm" style="color:#fca5a5;" onclick="setConfirmCancelWorkout(true)">Annuler</button>`}
+                  ${appState.confirmCancelWorkout ? `<button type="button" class="btn-danger btn-sm" onclick="cancelActiveWorkoutConfirmed()">Confirmer</button>` : `<button type="button" class="btn-ghost btn-sm" style="color:#fca5a5;" onclick="setConfirmCancelWorkout(true)">Annuler</button>`}
                   <button type="button" class="btn-success btn-sm" onclick="finishActiveWorkout()">Terminer</button>
                 </div>
               </div>
@@ -1491,64 +1333,24 @@
                   ${renderMusclePictogram(curExo.primaryMuscle)}
                   <div>
                     <h3 class="card-title" style="margin:0;">${escapeHtml(curExo.exerciseName)}</h3>
-                    ${prevSummary ? `
-                      <div class="prev-perf-line">
-                        Dernière fois : ${escapeHtml(prevSummary.lastText)}
-                        ${prevSummary.maxLabel ? ` • <span class="prev-perf-max">${escapeHtml(prevSummary.maxLabel)}</span>` : ""}
-                      </div>
-                    ` : ""}
+                    ${prevSummary ? `<div class="prev-perf-line">Dernière fois : ${escapeHtml(prevSummary.lastText)}${prevSummary.maxLabel ? ` • <span class="prev-perf-max">${escapeHtml(prevSummary.maxLabel)}</span>` : ""}</div>` : ""}
                   </div>
                 </div>
-                <button type="button" class="btn-ghost btn-sm" onclick="openMusclePickerForActiveWorkout()">+ Exo</button>
+                <div class="row-flex">
+                  <button type="button" class="btn-ghost btn-sm" onclick="startExerciseNameEdit()">Renommer</button>
+                  <button type="button" class="btn-ghost btn-sm" onclick="openMusclePickerForActiveWorkout()">+ Exo</button>
+                </div>
               </div>
-              <input
-                type="text"
-                class="exo-note-input"
-                placeholder="Note courte (banc, coude, réglage...)"
-                value="${escapeHtml(curExo.note || "")}"
-                onchange="updateExerciseNote(this.value)"
-              />
-              ${curExo.sets.map((s, sIdx) => {
+              ${appState.editingExerciseName ? `<div class="exo-rename-row"><input id="exercise-name-input" type="text" value="${escapeHtml(curExo.exerciseName)}" onkeydown="if(event.key==='Enter') saveExerciseNameEdit();" /><button type="button" class="btn-primary btn-sm" onclick="saveExerciseNameEdit()">OK</button><button type="button" class="btn-ghost btn-sm" onclick="cancelExerciseNameEdit()">✕</button></div>` : ""}
+              <input type="text" class="exo-note-input" placeholder="Note courte (banc, coude, réglage...)" value="${escapeHtml(curExo.note || "")}" onchange="updateExerciseNote(this.value)" />
+              <button type="button" class="sets-dropdown-header" onclick="toggleSetsDropdown()">
+                <span>${appState.setsExpanded ? "▾" : "▸"} Séries (${doneCount}/${totalCount})</span>
+                <span class="sets-preview-pill">${nextSet ? `Prochaine : ${nextSet.weight || 0}kg × ${nextSet.reps || 0}` : "Toutes validées"}</span>
+              </button>
+              ${appState.setsExpanded ? curExo.sets.map((s, sIdx) => {
                 const badge = s.isWarmup ? `<button type="button" class="set-type-toggle badge-amber" onclick="toggleSetWarmup(${sIdx})">É${++warmCount}</button>` : `<button type="button" class="set-type-toggle badge" onclick="toggleSetWarmup(${sIdx})">${++workCount}</button>`;
-                return `
-                  <div class="set-card ${s.isWarmup ? "warmup" : ""} ${s.completed ? "completed" : ""}">
-                    <div class="set-card-grid">
-                      <div>${badge}</div>
-                      <div>
-                        <span class="field-label-mini">KG</span>
-                        <input
-                          id="set-weight-${sIdx}"
-                          type="text"
-                          inputmode="decimal"
-                          enterkeyhint="done"
-                          class="set-input-big"
-                          value="${s.weight}"
-                          ondblclick="resetAndFocusSetField(${sIdx}, 'weight')"
-                          onchange="updateSetField(${sIdx}, 'weight', this.value)"
-                        />
-                      </div>
-                      <div>
-                        <span class="field-label-mini">REPS</span>
-                        <input
-                          id="set-reps-${sIdx}"
-                          type="text"
-                          inputmode="numeric"
-                          pattern="[0-9]*"
-                          enterkeyhint="done"
-                          class="set-input-big"
-                          value="${s.reps}"
-                          ondblclick="resetAndFocusSetField(${sIdx}, 'reps')"
-                          onchange="updateSetField(${sIdx}, 'reps', this.value)"
-                        />
-                      </div>
-                      <div class="row-flex" style="gap:4px;margin-top:14px;">
-                        <button type="button" class="check-btn-lg ${s.completed ? "checked" : ""}" onclick="toggleSetCompleted(${sIdx})">✓</button>
-                        ${curExo.sets.length > 1 ? `<button type="button" class="btn-ghost btn-sm" onclick="deleteSetAtIndex(${sIdx})">🗑</button>` : ""}
-                      </div>
-                    </div>
-                  </div>
-                `;
-              }).join("")}
+                return `<div class="set-card ${s.isWarmup ? "warmup" : ""} ${s.completed ? "completed" : ""}"><div class="set-card-grid"><div>${badge}</div><div><span class="field-label-mini">KG</span><input id="set-weight-${sIdx}" type="text" inputmode="decimal" enterkeyhint="done" class="set-input-big" value="${s.weight}" ondblclick="resetAndFocusSetField(${sIdx}, 'weight')" onchange="updateSetField(${sIdx}, 'weight', this.value)" /></div><div><span class="field-label-mini">REPS</span><input id="set-reps-${sIdx}" type="text" inputmode="numeric" pattern="[0-9]*" enterkeyhint="done" class="set-input-big" value="${s.reps}" ondblclick="resetAndFocusSetField(${sIdx}, 'reps')" onchange="updateSetField(${sIdx}, 'reps', this.value)" /></div><div class="row-flex" style="gap:4px;margin-top:14px;"><button type="button" class="check-btn-lg ${s.completed ? "checked" : ""}" onclick="toggleSetCompleted(${sIdx})">✓</button>${curExo.sets.length > 1 ? `<button type="button" class="btn-ghost btn-sm" onclick="deleteSetAtIndex(${sIdx})">🗑</button>` : ""}</div></div></div>`;
+              }).join("") : ""}
               <div class="grid-3" style="margin-top:10px;">
                 <button type="button" class="btn-ghost" onclick="addSetToCurrentExercise(false)">+ Série travail</button>
                 <button type="button" class="btn-ghost" onclick="copyLastSetToCurrentExercise()">Copier dernière</button>
@@ -1564,41 +1366,10 @@
 
       let html = renderCalendarStripBeforeWorkout();
       const programSessions = getAllProgramSessions();
-      html += `
-        <div class="card">
-          <div class="row-between" style="margin-bottom:10px;">
-            <h2 class="card-title">Séance</h2>
-            <button type="button" class="btn-primary btn-sm" onclick="toggleFreeBuilder()">${appState.showFreeBuilder ? "Fermer" : "+ Séance de A à Z"}</button>
-          </div>
-          ${appState.showFreeBuilder ? `
-            <div style="background:var(--bg-surface-2);border:1px solid var(--border);border-radius:var(--radius-md);padding:12px;margin-bottom:12px;">
-              <input id="free-session-name" type="text" placeholder="Nom de la séance" value="${escapeHtml(appState.freeSessionName)}" style="margin-bottom:8px;" oninput="appState.freeSessionName = this.value; persist();" />
-              <button type="button" class="btn-primary btn-sm" onclick="openMusclePickerForFreeSession()">Démarrer</button>
-            </div>
-          ` : ""}
-          ${programSessions.map((ps) => `
-            <div class="session-row">
-              <button type="button" class="session-row-main" onclick="startTemplateById('${ps.id}')">
-                <div class="session-row-title">${escapeHtml(ps.name)}</div>
-                <div class="dim">${escapeHtml(ps.programName)}</div>
-              </button>
-              <button type="button" class="btn-sm btn-primary" onclick="startTemplateById('${ps.id}')">Démarrer</button>
-            </div>
-          `).join("")}
-        </div>
-      `;
-
+      html += `<div class="card"><div class="row-between" style="margin-bottom:10px;"><h2 class="card-title">Séance</h2><button type="button" class="btn-primary btn-sm" onclick="toggleFreeBuilder()">${appState.showFreeBuilder ? "Fermer" : "+ Séance de A à Z"}</button></div>${appState.showFreeBuilder ? `<div style="background:var(--bg-surface-2);border:1px solid var(--border);border-radius:var(--radius-md);padding:12px;margin-bottom:12px;"><input id="free-session-name" type="text" placeholder="Nom de la séance (ex. Dos biceps bas)" value="${escapeHtml(appState.freeSessionName)}" style="margin-bottom:8px;" oninput="appState.freeSessionName = this.value; persist();" /><button type="button" class="btn-primary btn-sm" onclick="openMusclePickerForFreeSession()">Démarrer</button></div>` : ""}${programSessions.map((ps) => `<div class="session-row"><button type="button" class="session-row-main" onclick="startTemplateById('${ps.id}')"><div class="session-row-title">${escapeHtml(ps.name)}</div><div class="dim">${escapeHtml(ps.programName)}</div></button><button type="button" class="btn-sm btn-primary" onclick="startTemplateById('${ps.id}')">Démarrer</button></div>`).join("")}</div>`;
       if (appState.recapData) {
         const r = appState.recapData;
-        html += `
-          <div class="card" style="border-color:rgba(34,197,94,0.5);">
-            <div class="row-between"><h3 class="card-title">${escapeHtml(r.sessionName)}</h3><button type="button" class="btn-ghost btn-sm" onclick="closeRecap()">Fermer</button></div>
-            <div class="grid-2" style="margin-top:10px;">
-              <div class="stat-box"><div class="dim">Durée</div><div class="stat-val">${r.durationSec ? formatDuration(r.durationSec) : "—"}</div></div>
-              <div class="stat-box"><div class="dim">Exercices</div><div class="stat-val">${r.completedExercisesCount}/${r.plannedExercisesCount}</div></div>
-            </div>
-          </div>
-        `;
+        html += `<div class="card" style="border-color:rgba(34,197,94,0.5);"><div class="row-between"><h3 class="card-title">${escapeHtml(r.sessionName)}</h3><button type="button" class="btn-ghost btn-sm" onclick="closeRecap()">Fermer</button></div><div class="grid-2" style="margin-top:10px;"><div class="stat-box"><div class="dim">Durée</div><div class="stat-val">${r.durationSec ? formatDuration(r.durationSec) : "—"}</div></div><div class="stat-box"><div class="dim">Exercices</div><div class="stat-val">${r.completedExercisesCount}/${r.plannedExercisesCount}</div></div></div></div>`;
       }
       return html;
     }
@@ -1607,17 +1378,7 @@
       if (!appState.confirmDeleteHistoryId) return "";
       const hist = appState.history.find((h) => h.id === appState.confirmDeleteHistoryId);
       if (!hist) return "";
-      return `
-        <div class="modal-backdrop" onclick="cancelDeleteHistory()">
-          <div class="modal-card modal-compact" onclick="event.stopPropagation()">
-            <h3 class="card-title">Supprimer ${escapeHtml(hist.sessionName)} ?</h3>
-            <div class="row-between" style="margin-top:14px;">
-              <button type="button" class="btn-ghost" onclick="cancelDeleteHistory()">Annuler</button>
-              <button type="button" class="btn-danger" onclick="deleteHistorySessionConfirmed('${hist.id}')">Confirmer</button>
-            </div>
-          </div>
-        </div>
-      `;
+      return `<div class="modal-backdrop" onclick="cancelDeleteHistory()"><div class="modal-card modal-compact" onclick="event.stopPropagation()"><h3 class="card-title">Supprimer ${escapeHtml(hist.sessionName)} ?</h3><div class="row-between" style="margin-top:14px;"><button type="button" class="btn-ghost" onclick="cancelDeleteHistory()">Annuler</button><button type="button" class="btn-danger" onclick="deleteHistorySessionConfirmed('${hist.id}')">Confirmer</button></div></div></div>`;
     }
 
     function bindDragScroll() {
@@ -1625,17 +1386,9 @@
         if (!el || el.dataset.dragBound === "1") return;
         el.dataset.dragBound = "1";
         let isDown = false, startX = 0, scrollLeft = 0, moved = false;
-        el.addEventListener("mousedown", (e) => {
-          isDown = true; moved = false; el.classList.add("dragging");
-          startX = e.pageX - el.offsetLeft; scrollLeft = el.scrollLeft;
-        });
+        el.addEventListener("mousedown", (e) => { isDown = true; moved = false; el.classList.add("dragging"); startX = e.pageX - el.offsetLeft; scrollLeft = el.scrollLeft; });
         window.addEventListener("mouseup", () => { isDown = false; el.classList.remove("dragging"); });
-        el.addEventListener("mousemove", (e) => {
-          if (!isDown) return;
-          const x = e.pageX - el.offsetLeft;
-          if (Math.abs(x - startX) > 4) moved = true;
-          el.scrollLeft = scrollLeft - (x - startX) * speed;
-        });
+        el.addEventListener("mousemove", (e) => { if (!isDown) return; const x = e.pageX - el.offsetLeft; if (Math.abs(x - startX) > 4) moved = true; el.scrollLeft = scrollLeft - (x - startX) * speed; });
         el.addEventListener("click", (e) => { if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; } }, true);
       };
       attach(document.getElementById("muscleTabsH"), 1.4);
@@ -1652,8 +1405,7 @@
       if (!activePill) return;
       const calRect = calEl.getBoundingClientRect();
       const pillRect = activePill.getBoundingClientRect();
-      const delta = (pillRect.left - calRect.left) - (calEl.clientWidth - pillRect.width) / 2;
-      calEl.scrollLeft = Math.max(0, calEl.scrollLeft + delta);
+      calEl.scrollLeft = Math.max(0, calEl.scrollLeft + ((pillRect.left - calRect.left) - (calEl.clientWidth - pillRect.width) / 2));
     }
 
     function centerActiveExercisePill() {
@@ -1664,8 +1416,7 @@
       if (!pill) return;
       const barRect = bar.getBoundingClientRect();
       const pillRect = pill.getBoundingClientRect();
-      const delta = (pillRect.left - barRect.left) - (bar.clientWidth - pillRect.width) / 2;
-      bar.scrollLeft = Math.max(0, bar.scrollLeft + delta);
+      bar.scrollLeft = Math.max(0, bar.scrollLeft + ((pillRect.left - barRect.left) - (bar.clientWidth - pillRect.width) / 2));
     }
 
     function render(preservePickerScroll = false) {
@@ -1677,15 +1428,13 @@
       const content = appState.activeTab === "seance" ? renderSeanceTab() : "";
       document.getElementById("app").innerHTML = `
         <div class="app-shell">
-          <div class="top-bar">
-            <div class="brand-title"><span class="brand-dot"></span><span>IronLog</span></div>
-            <span class="badge">PWA • Local</span>
-          </div>
+          <div class="top-bar"><div class="brand-title"><span class="brand-dot"></span><span>IronLog</span></div><span class="badge">PWA • Local</span></div>
           ${content}
         </div>
         ${renderMonthModal()}
         ${renderCalendarDayModal()}
         ${renderMusclePickerModal()}
+        ${renderSleepPopupModal()}
         ${renderConfirmDeleteModal()}
         <nav class="bottom-nav">
           <button type="button" class="nav-btn ${appState.activeTab === "seance" ? "active" : ""}" onclick="switchTab('seance')"><span class="nav-icon">🏋️</span><span>Séance</span></button>
@@ -1699,18 +1448,10 @@
 
       const calEl = document.getElementById("stripCalScroll");
       if (calEl) {
-        if (typeof prevCalScroll === "number") {
-          calEl.scrollLeft = prevCalScroll;
-        } else {
-          needsCenterTodayOnNextRender = false;
-          requestAnimationFrame(() => requestAnimationFrame(() => centerCalendarOnSelectedDay()));
-        }
+        if (typeof prevCalScroll === "number") calEl.scrollLeft = prevCalScroll;
+        else { needsCenterTodayOnNextRender = false; requestAnimationFrame(() => requestAnimationFrame(() => centerCalendarOnSelectedDay())); }
       }
-
-      if (appState.activeWorkout) {
-        requestAnimationFrame(() => centerActiveExercisePill());
-      }
-
+      if (appState.activeWorkout) requestAnimationFrame(() => centerActiveExercisePill());
       if (preservePickerScroll) {
         const tabsEl = document.getElementById("muscleTabsH");
         const equipEl = document.getElementById("equipSubtabs");
@@ -1721,11 +1462,29 @@
       }
     }
 
-    document.addEventListener("click", (e) => {
-      if (appState.confirmCancelWorkout && !e.target.closest(".session-actions-col")) {
-        appState.confirmCancelWorkout = false;
-        render();
+    document.addEventListener("visibilitychange", () => {
+      const aw = appState.activeWorkout;
+      const rt = appState.restTimer;
+      if (document.visibilityState === "hidden") {
+        hiddenAtTs = Date.now();
+        if (aw && (rt.running || typeof rt.pausedRemainingSec === "number")) {
+          const curExo = aw.items[aw.currentExerciseIndex];
+          sendSleepNotification("IronLog • Chrono en cours", `${aw.sessionName} — ${curExo?.exerciseName || "Exercice"} (${formatClockSigned(getRestSignedSeconds())})`);
+        }
+        releaseWakeLock();
+      } else if (document.visibilityState === "visible") {
+        requestWakeLockIfNeeded();
+        if (aw && hiddenAtTs && (Date.now() - hiddenAtTs > 2500) && (rt.running || typeof rt.pausedRemainingSec === "number")) {
+          const curExo = aw.items[aw.currentExerciseIndex];
+          appState.sleepPopupData = { sessionName: aw.sessionName, exerciseName: curExo?.exerciseName || "Exercice", signedSec: getRestSignedSeconds() };
+          render();
+        }
+        hiddenAtTs = 0;
       }
+    });
+
+    document.addEventListener("click", (e) => {
+      if (appState.confirmCancelWorkout && !e.target.closest(".session-actions-col")) { appState.confirmCancelWorkout = false; render(); }
     });
 
     window.addEventListener("load", () => {
@@ -1733,29 +1492,28 @@
       requestAnimationFrame(() => requestAnimationFrame(() => centerCalendarOnSelectedDay()));
     });
 
-    window.selectTodayCalendar = () => {
-      appState.selectedCalendarDate = null;
-      needsCenterTodayOnNextRender = true;
+    window.closeSleepPopup = () => { appState.sleepPopupData = null; render(); };
+    window.toggleSetsDropdown = () => { appState.setsExpanded = !appState.setsExpanded; render(); };
+    window.startExerciseNameEdit = () => {
+      if (!appState.activeWorkout) return;
+      appState.editingExerciseName = true;
+      render();
+      setTimeout(() => { const el = document.getElementById("exercise-name-input"); if (el) { el.focus(); el.select(); } }, 0);
+    };
+    window.cancelExerciseNameEdit = () => { appState.editingExerciseName = false; render(); };
+    window.saveExerciseNameEdit = () => {
+      const aw = appState.activeWorkout;
+      const exo = aw?.items?.[aw.currentExerciseIndex];
+      const val = document.getElementById("exercise-name-input")?.value.trim();
+      if (exo && val) { exo.exerciseName = val; }
+      appState.editingExerciseName = false;
+      persist();
       render();
     };
-    window.startCalLongPress = (iso) => {
-      clearTimeout(calLongPressTimer);
-      calLongPressFired = false;
-      calLongPressTimer = setTimeout(() => {
-        calLongPressFired = true;
-        window.openMonthModal(iso);
-      }, 500);
-    };
-    window.cancelCalLongPress = () => {
-      clearTimeout(calLongPressTimer);
-    };
-    window.handleCalPillClick = (iso) => {
-      if (calLongPressFired) {
-        calLongPressFired = false;
-        return;
-      }
-      window.openCalendarDayModal(iso);
-    };
+    window.selectTodayCalendar = () => { appState.selectedCalendarDate = null; needsCenterTodayOnNextRender = true; render(); };
+    window.startCalLongPress = (iso) => { clearTimeout(calLongPressTimer); calLongPressFired = false; calLongPressTimer = setTimeout(() => { calLongPressFired = true; window.openMonthModal(iso); }, 500); };
+    window.cancelCalLongPress = () => { clearTimeout(calLongPressTimer); };
+    window.handleCalPillClick = (iso) => { if (calLongPressFired) { calLongPressFired = false; return; } window.openCalendarDayModal(iso); };
 
     window.startRestScrub = (e) => {
       const track = document.getElementById("restScrubTrack");
@@ -1769,16 +1527,14 @@
         const aw = appState.activeWorkout;
         const curExo = aw?.items?.[aw.currentExerciseIndex];
         const base = Math.max(5, getInitialRestForExercise(curExo) + scrubStepSec);
-        if (curExo) {
-          curExo.restSec = base;
-          curExo.initialRestSec = base;
-        }
+        if (curExo) { curExo.restSec = base; curExo.initialRestSec = base; }
         rt.durationSec = base;
-        if (rt.running) {
-          rt.endTimestamp = Date.now() + base * 1000;
-        }
+        if (rt.running) rt.endTimestamp = Date.now() + base * 1000;
         const label = document.querySelector(".rest-clock .dim");
-        if (label) label.textContent = `REPOS • ${formatDuration(base)}`;
+        if (label) {
+          const rem = (curExo?.sets || []).filter((s) => !s.completed).length;
+          label.textContent = `REPOS • ${formatDuration(base)} • ${rem} série${rem > 1 ? "s" : ""} restante${rem > 1 ? "s" : ""}`;
+        }
         const digits = document.getElementById("rest-clock-digits");
         if (digits && !rt.running) digits.textContent = formatClockSigned(base);
       }, 180);
@@ -1791,18 +1547,11 @@
       const half = Math.max(1, rect.width / 2 - 24);
       const norm = Math.max(-1, Math.min(1, (e.clientX - center) / half));
       const abs = Math.abs(norm);
-      if (abs < 0.08) {
-        scrubStepSec = 0;
-      } else {
-        const sign = Math.sign(norm);
-        scrubStepSec = sign * (abs >= 0.55 ? 10 : 5);
-      }
+      scrubStepSec = abs < 0.08 ? 0 : Math.sign(norm) * (abs >= 0.55 ? 10 : 5);
       const thumb = document.getElementById("restScrubThumb");
       if (thumb) thumb.style.transform = `translateX(${norm * half}px)`;
       const scrubLabel = document.getElementById("restScrubLabel");
-      if (scrubLabel) {
-        scrubLabel.textContent = scrubStepSec === 0 ? "5s au centre • 10s aux bords" : `${scrubStepSec > 0 ? "+" : ""}${scrubStepSec}s`;
-      }
+      if (scrubLabel) scrubLabel.textContent = scrubStepSec === 0 ? "5s au centre • 10s aux bords" : `${scrubStepSec > 0 ? "+" : ""}${scrubStepSec}s`;
     };
     window.endRestScrub = () => {
       stopScrubLoop();
@@ -1811,42 +1560,13 @@
       persist();
     };
 
-    window.switchTab = (tab) => {
-      appState.activeTab = tab;
-      if (tab === "seance") needsCenterTodayOnNextRender = true;
-      persist();
-      render();
-    };
-    window.openMonthModal = (iso) => {
-      appState.selectedCalendarDate = iso || toIsoDate();
-      appState.calendarModalDate = null;
-      appState.monthModalDate = appState.selectedCalendarDate.slice(0, 7);
-      render();
-    };
+    window.switchTab = (tab) => { appState.activeTab = tab; if (tab === "seance") needsCenterTodayOnNextRender = true; persist(); render(); };
+    window.openMonthModal = (iso) => { appState.selectedCalendarDate = iso || toIsoDate(); appState.calendarModalDate = null; appState.monthModalDate = appState.selectedCalendarDate.slice(0, 7); render(); };
     window.closeMonthModal = () => { appState.monthModalDate = null; render(); };
-    window.shiftMonthModal = (delta) => {
-      const [yStr, mStr] = (appState.monthModalDate || toIsoDate().slice(0, 7)).split("-");
-      const d = new Date(Number(yStr), Number(mStr) - 1 + delta, 1);
-      appState.monthModalDate = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
-      render();
-    };
-    window.selectMonthDay = (iso) => {
-      appState.monthModalDate = null;
-      window.openCalendarDayModal(iso);
-    };
-    window.handleHistoryRowClick = (id) => {
-      const now = Date.now();
-      const isDouble = lastTapHistoryRowId === id && now - lastTapHistoryRowTime < 350;
-      lastTapHistoryRowId = id; lastTapHistoryRowTime = now;
-      if (isDouble) { lastTapHistoryRowId = ""; reopenHistorySessionAsWorkout(id); }
-    };
-    window.openCalendarDayModal = (iso) => {
-      const firstProg = getAllProgramSessions()[0];
-      appState.selectedCalendarDate = iso; appState.calendarModalDate = iso;
-      appState.showCalendarAddForm = false; appState.calendarAddMode = "custom";
-      appState.calendarSelectedProgramSessionId = firstProg ? firstProg.id : "";
-      appState.inlineConfirmDeleteId = null; persist(); render();
-    };
+    window.shiftMonthModal = (delta) => { const [yStr, mStr] = (appState.monthModalDate || toIsoDate().slice(0, 7)).split("-"); const d = new Date(Number(yStr), Number(mStr) - 1 + delta, 1); appState.monthModalDate = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`; render(); };
+    window.selectMonthDay = (iso) => { appState.monthModalDate = null; window.openCalendarDayModal(iso); };
+    window.handleHistoryRowClick = (id) => { const now = Date.now(); const isDouble = lastTapHistoryRowId === id && now - lastTapHistoryRowTime < 350; lastTapHistoryRowId = id; lastTapHistoryRowTime = now; if (isDouble) { lastTapHistoryRowId = ""; reopenHistorySessionAsWorkout(id); } };
+    window.openCalendarDayModal = (iso) => { const firstProg = getAllProgramSessions()[0]; appState.selectedCalendarDate = iso; appState.calendarModalDate = iso; appState.showCalendarAddForm = false; appState.calendarAddMode = "custom"; appState.calendarSelectedProgramSessionId = firstProg ? firstProg.id : ""; appState.inlineConfirmDeleteId = null; persist(); render(); };
     window.closeCalendarDayModal = () => { appState.calendarModalDate = null; appState.showCalendarAddForm = false; appState.showMusclePickerModal = false; appState.inlineConfirmDeleteId = null; render(); };
     window.toggleCalendarAddForm = () => { appState.showCalendarAddForm = !appState.showCalendarAddForm; render(); };
     window.setCalendarAddMode = (m) => { appState.calendarAddMode = m; render(); };
@@ -1855,19 +1575,13 @@
     window.openMusclePickerForActiveWorkout = openMusclePickerForActiveWorkout;
     window.openMusclePickerForFreeSession = openMusclePickerForFreeSession;
     window.closeMusclePickerModal = () => { appState.showMusclePickerModal = false; appState.activeEquipmentFilter = null; render(); };
-    window.resetExercisesCatalog = () => {
-      appState.exercises = createGymExercisesCatalog();
-      appState.calendarPickedExerciseIds = [];
-      appState.activeEquipmentFilter = null;
-      persist();
-      render(true);
-    };
+    window.resetExercisesCatalog = () => { appState.exercises = createGymExercisesCatalog(); appState.calendarPickedExerciseIds = []; appState.activeEquipmentFilter = null; persist(); render(true); };
     window.selectMuscleTab = (muscle) => { appState.activeMuscleTab = muscle; appState.activeEquipmentFilter = null; render(true); };
     window.selectEquipmentFilter = (eq) => { appState.activeEquipmentFilter = eq; render(true); };
     window.togglePickedExercise = (id) => {
+      if (appState.musclePickerTarget === "active_workout" && getActiveWorkoutExerciseIds().has(id)) return;
       const i = appState.calendarPickedExerciseIds.indexOf(id);
-      if (i === -1) appState.calendarPickedExerciseIds.push(id);
-      else appState.calendarPickedExerciseIds.splice(i, 1);
+      if (i === -1) appState.calendarPickedExerciseIds.push(id); else appState.calendarPickedExerciseIds.splice(i, 1);
       render(true);
     };
     window.confirmMusclePickedSession = confirmMusclePickedSession;
@@ -1878,27 +1592,8 @@
     window.reopenHistorySessionAsWorkout = reopenHistorySessionAsWorkout;
     window.setConfirmCancelWorkout = (val) => { appState.confirmCancelWorkout = Boolean(val); render(); };
     window.cancelActiveWorkoutConfirmed = cancelActiveWorkoutConfirmed;
-    window.startSessionNameEdit = () => {
-      if (!appState.activeWorkout) return;
-      appState.editingSessionName = true;
-      render();
-      setTimeout(() => {
-        const input = document.getElementById("session-name-input");
-        if (input) { input.focus(); input.select(); }
-      }, 0);
-    };
-    window.saveSessionNameEdit = () => {
-      if (!appState.activeWorkout) return;
-      const val = document.getElementById("session-name-input")?.value.trim();
-      if (val) {
-        appState.activeWorkout.sessionName = val;
-        const hist = appState.history.find((h) => h.id === appState.activeWorkout.sessionId);
-        if (hist) hist.sessionName = val;
-      }
-      appState.editingSessionName = false;
-      persist();
-      render();
-    };
+    window.startSessionNameEdit = () => { if (!appState.activeWorkout) return; appState.editingSessionName = true; render(); setTimeout(() => { const input = document.getElementById("session-name-input"); if (input) { input.focus(); input.select(); } }, 0); };
+    window.saveSessionNameEdit = () => { if (!appState.activeWorkout) return; const val = document.getElementById("session-name-input")?.value.trim(); if (val) { appState.activeWorkout.sessionName = val; const hist = appState.history.find((h) => h.id === appState.activeWorkout.sessionId); if (hist) hist.sessionName = val; } appState.editingSessionName = false; persist(); render(); };
     window.startTemplateById = (id) => { const s = getAllProgramSessions().find((x) => x.id === id); if (s) startSessionFromTemplate(s); };
     window.toggleFreeBuilder = () => { appState.showFreeBuilder = !appState.showFreeBuilder; render(); };
     window.finishActiveWorkout = finishActiveWorkout;
@@ -1909,20 +1604,13 @@
       if (!aw) return;
       aw.currentExerciseIndex = i;
       appState.confirmCancelWorkout = false;
+      appState.editingExerciseName = false;
       const item = aw.items[i];
-      if (item && !appState.restTimer.running && typeof appState.restTimer.pausedRemainingSec !== "number") {
-        appState.restTimer.durationSec = getInitialRestForExercise(item);
-      }
+      if (item && !appState.restTimer.running && typeof appState.restTimer.pausedRemainingSec !== "number") appState.restTimer.durationSec = getInitialRestForExercise(item);
       persist();
       render();
     };
-    window.updateExerciseNote = (val) => {
-      const aw = appState.activeWorkout;
-      const exo = aw?.items?.[aw.currentExerciseIndex];
-      if (!exo) return;
-      exo.note = String(val || "").trim();
-      persist();
-    };
+    window.updateExerciseNote = (val) => { const exo = appState.activeWorkout?.items?.[appState.activeWorkout.currentExerciseIndex]; if (!exo) return; exo.note = String(val || "").trim(); persist(); };
     window.toggleSetWarmup = (i) => { const s = appState.activeWorkout.items[appState.activeWorkout.currentExerciseIndex].sets[i]; s.isWarmup = !s.isWarmup; persist(); render(); };
     window.toggleSetCompleted = (i) => {
       const aw = appState.activeWorkout;
@@ -1931,46 +1619,19 @@
       s.completed = !s.completed;
       if (s.completed && !aw.hideTimer) {
         resetAndStartRestTimerForExercise(exo);
+        try { if ("Notification" in window && Notification.permission === "default") Notification.requestPermission().catch(() => {}); } catch {}
       }
       persist();
+      requestWakeLockIfNeeded();
       render();
     };
-    window.updateSetField = (i, f, v) => {
-      const s = appState.activeWorkout.items[appState.activeWorkout.currentExerciseIndex].sets[i];
-      const cleaned = String(v || "").replace(",", ".").replace(/[^0-9.]/g, "");
-      s[f] = Number(cleaned) || 0;
-      persist();
-    };
-    window.resetAndFocusSetField = (i, f) => {
-      const s = appState.activeWorkout.items[appState.activeWorkout.currentExerciseIndex].sets[i];
-      s[f] = 0; persist(); render();
-      setTimeout(() => {
-        const input = document.getElementById(f === "weight" ? `set-weight-${i}` : `set-reps-${i}`);
-        if (input) { input.focus(); input.select(); }
-      }, 0);
-    };
+    window.updateSetField = (i, f, v) => { const s = appState.activeWorkout.items[appState.activeWorkout.currentExerciseIndex].sets[i]; const cleaned = String(v || "").replace(",", ".").replace(/[^0-9.]/g, ""); s[f] = Number(cleaned) || 0; persist(); };
+    window.resetAndFocusSetField = (i, f) => { const s = appState.activeWorkout.items[appState.activeWorkout.currentExerciseIndex].sets[i]; s[f] = 0; persist(); render(); setTimeout(() => { const input = document.getElementById(f === "weight" ? `set-weight-${i}` : `set-reps-${i}`); if (input) { input.focus(); input.select(); } }, 0); };
     window.deleteSetAtIndex = (i) => { const sets = appState.activeWorkout.items[appState.activeWorkout.currentExerciseIndex].sets; if (sets.length > 1) { sets.splice(i, 1); persist(); render(); } };
     window.addSetToCurrentExercise = (w) => { const sets = appState.activeWorkout.items[appState.activeWorkout.currentExerciseIndex].sets; const last = sets[sets.length - 1]; sets.push({ isWarmup: w, weight: last?.weight ?? 0, reps: last?.reps ?? 8, completed: false }); persist(); render(); };
-    window.copyLastSetToCurrentExercise = () => {
-      const sets = appState.activeWorkout.items[appState.activeWorkout.currentExerciseIndex].sets;
-      const last = sets[sets.length - 1];
-      sets.push({ isWarmup: Boolean(last?.isWarmup), weight: last?.weight ?? 0, reps: last?.reps ?? 8, completed: false });
-      persist();
-      render();
-    };
-    window.toggleRestEditor = () => {
-      stopScrubLoop();
-      appState.showRestEditor = !appState.showRestEditor;
-      render();
-    };
-    window.resetRestTimerOnDoubleClick = () => {
-      stopScrubLoop();
-      const aw = appState.activeWorkout;
-      const exo = aw?.items?.[aw.currentExerciseIndex];
-      resetRestTimerToInitial(exo);
-      persist();
-      render();
-    };
+    window.copyLastSetToCurrentExercise = () => { const sets = appState.activeWorkout.items[appState.activeWorkout.currentExerciseIndex].sets; const last = sets[sets.length - 1]; sets.push({ isWarmup: Boolean(last?.isWarmup), weight: last?.weight ?? 0, reps: last?.reps ?? 8, completed: false }); persist(); render(); };
+    window.toggleRestEditor = () => { stopScrubLoop(); appState.showRestEditor = !appState.showRestEditor; render(); };
+    window.resetRestTimerOnDoubleClick = () => { stopScrubLoop(); const aw = appState.activeWorkout; const exo = aw?.items?.[aw.currentExerciseIndex]; resetRestTimerToInitial(exo); persist(); render(); };
     window.pauseRestTimer = pauseRestTimer;
     window.resumeRestTimer = resumeRestTimer;
     window.stopRestTimer = stopRestTimer;
@@ -1986,14 +1647,13 @@
         if (signed <= 0 && !rt.alertFired) {
           rt.alertFired = true;
           playRestAlert();
+          sendSleepNotification("IronLog • Repos terminé", "C'est reparti pour la série suivante.");
         }
       } else if (document.title !== baseTitle) {
         document.title = baseTitle;
       }
       const e = document.getElementById("workout-elapsed");
-      if (e && appState.activeWorkout && !appState.activeWorkout.hideTimer) {
-        e.textContent = formatDuration(Math.floor((Date.now() - appState.activeWorkout.startedAt) / 1000));
-      }
+      if (e && appState.activeWorkout && !appState.activeWorkout.hideTimer) e.textContent = formatDuration(Math.floor((Date.now() - appState.activeWorkout.startedAt) / 1000));
     }, 500);
 
     (async function init() {
