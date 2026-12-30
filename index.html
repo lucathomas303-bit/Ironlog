@@ -157,7 +157,8 @@
 
     .rest-clock { background: var(--bg-surface); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 13px 14px; margin-bottom: 12px; }
     .rest-clock.alert-zero { background: rgba(245, 158, 11, 0.16); border-color: var(--warning); box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.25); }
-    .rest-clock.overtime { background: rgba(239, 68, 68, 0.14); border-color: rgba(239, 68, 68, 0.65); }
+    .rest-clock.overtime { background: rgba(239, 68, 68, 0.16); border-color: var(--danger); box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.25); }
+    .rest-clock.overtime .rest-digits-btn { color: #fca5a5; }
     .rest-center-row { margin-top: 10px; display: flex; justify-content: center; align-items: center; }
     .rest-digits-btn { background: transparent; border: none; padding: 2px 12px; font-size: clamp(42px, 11vw, 58px); line-height: 1.05; font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: -0.03em; -webkit-user-select: none; user-select: none; }
     .rest-digits-btn:hover { color: #93c5fd; }
@@ -194,10 +195,13 @@
       max-width: 760px; margin: 0 auto; z-index: 38;
       background: rgba(17, 22, 29, 0.97); backdrop-filter: blur(12px);
       border: 1px solid var(--border-strong); border-radius: var(--radius-md);
-      padding: 8px 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 8px 12px; display: none; align-items: center; justify-content: space-between; gap: 8px;
     }
+    .floating-timer-bar.visible { display: flex; }
+    .floating-timer-bar.overtime { border-color: var(--danger); background: rgba(127, 29, 29, 0.35); }
     .floating-timer-meta { min-width: 0; flex: 1; text-align: left; background: transparent; border: none; padding: 0; }
     .floating-timer-clock { font-size: 18px; font-weight: 800; font-variant-numeric: tabular-nums; }
+    .floating-timer-bar.overtime .floating-timer-clock { color: #fca5a5; }
     .floating-timer-sub { font-size: 11.5px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
     .row-flex { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
@@ -298,6 +302,13 @@
       return String(str || "").replace(/[&<>"']/g, (m) => ({
         "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
       }[m]));
+    }
+
+    function normalizeMuscleText(str) {
+      return String(str || "")
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .toLowerCase();
     }
 
     function inferEquipment(ex) {
@@ -452,6 +463,8 @@
     let scrubStepSec = 0;
     let wakeLockSentinel = null;
     let hiddenAtTs = 0;
+    let restClockObserver = null;
+    let isRestClockVisible = true;
 
     function sanitizeTransientState(st) {
       return {
@@ -496,19 +509,35 @@
     }
 
     function rankMusclesBySessionName(muscles, sessionName) {
-      const txt = String(sessionName || "").toLowerCase();
-      const order = [];
-      const addIfMatch = (regex, muscle) => { if (regex.test(txt) && muscles.includes(muscle) && !order.includes(muscle)) order.push(muscle); };
-      addIfMatch(/\b(dos|back|tirage|rowing)\b/, "Dos");
-      addIfMatch(/\b(bicep|biscep|curl)\b/, "Biceps");
-      addIfMatch(/\b(pec|poitrine|bench|push)\b/, "Pectoraux");
-      addIfMatch(/\b(epaule|épaule|delt|militaire)\b/, "Épaules");
-      addIfMatch(/\b(tricep|tri)\b/, "Triceps");
-      addIfMatch(/\b(bas|jambe|leg|quad|squat|lower)\b/, "Quadriceps");
-      addIfMatch(/\b(ischio|rdl)\b/, "Ischio-jambiers");
-      addIfMatch(/\b(fess|glute|hip)\b/, "Fessiers");
-      addIfMatch(/\b(mollet|calf)\b/, "Mollets");
-      addIfMatch(/\b(abdo|abs|gainage)\b/, "Abdos");
+      const txt = normalizeMuscleText(sessionName);
+      const rules = [
+        { tokens: ["dos", "back", "tirage", "rowing"], muscle: "Dos" },
+        { tokens: ["bicep", "biscep", "curl"], muscle: "Biceps" },
+        { tokens: ["pec", "poitrine", "bench", "push"], muscle: "Pectoraux" },
+        { tokens: ["epaule", "delt", "militaire"], muscle: "Épaules" },
+        { tokens: ["tricep", "tri"], muscle: "Triceps" },
+        { tokens: ["bas", "jambe", "leg", "quad", "squat", "lower"], muscle: "Quadriceps" },
+        { tokens: ["ischio", "rdl"], muscle: "Ischio-jambiers" },
+        { tokens: ["fess", "glute", "hip"], muscle: "Fessiers" },
+        { tokens: ["mollet", "calf"], muscle: "Mollets" },
+        { tokens: ["abdo", "abs", "gainage"], muscle: "Abdos" }
+      ];
+
+      const matches = [];
+      rules.forEach((r) => {
+        if (!muscles.includes(r.muscle)) return;
+        let bestIdx = -1;
+        r.tokens.forEach((tok) => {
+          const idx = txt.indexOf(tok);
+          if (idx !== -1 && (bestIdx === -1 || idx < bestIdx)) bestIdx = idx;
+        });
+        if (bestIdx !== -1 && !matches.some((m) => m.muscle === r.muscle)) {
+          matches.push({ index: bestIdx, muscle: r.muscle });
+        }
+      });
+
+      matches.sort((a, b) => a.index - b.index);
+      const order = matches.map((m) => m.muscle);
       muscles.forEach((m) => { if (!order.includes(m)) order.push(m); });
       return order;
     }
@@ -632,8 +661,20 @@
     function razRestTimer() {
       const aw = appState.activeWorkout;
       const exo = aw?.items?.[aw.currentExerciseIndex];
-      resetAndStartRestTimerForExercise(exo);
-      persist(); requestWakeLockIfNeeded(); render();
+      const dur = getInitialRestForExercise(exo);
+      if (exo) exo.initialRestSec = dur;
+      const rt = appState.restTimer;
+      if (rt.running && rt.endTimestamp) {
+        rt.accumulatedRestSec = (rt.accumulatedRestSec || 0) + Math.max(0, Math.round(rt.durationSec - Math.max(0, (rt.endTimestamp - Date.now()) / 1000)));
+      }
+      rt.durationSec = dur;
+      rt.running = false;
+      rt.endTimestamp = null;
+      rt.pausedRemainingSec = dur;
+      rt.alertFired = false;
+      appState.showRestEditor = false;
+      document.title = baseTitle;
+      persist(); render();
     }
 
     function stopRestTimer() {
@@ -754,7 +795,7 @@
     function renderCalendarDayModal() {
       if (!appState.calendarModalDate) return "";
       const iso = appState.calendarModalDate, sessions = appState.history.filter((h) => h.date === iso), allProg = getAllProgramSessions(), selectedProgId = appState.calendarSelectedProgramSessionId || (allProg[0]?.id || "");
-      return `<div class="modal-backdrop" onclick="closeCalendarDayModal()"><div class="modal-card modal-compact" onclick="event.stopPropagation()"><div class="row-between" style="margin-bottom:10px;"><h3 class="card-title">${toShortDate(iso)}</h3><button type="button" class="btn-ghost btn-sm" onclick="closeCalendarDayModal()">✕</button></div><div class="cal-day-list">${sessions.length ? sessions.map((s) => `<div class="cal-day-row" onclick="handleHistoryRowClick('${s.id}')" ondblclick="reopenHistorySessionAsWorkout('${s.id}')"><div><div class="cal-day-name">${escapeHtml(s.sessionName)}</div><div class="cal-day-dur">${formatMinutesLabel(s.durationSec)}</div></div><div class="row-flex" onclick="event.stopPropagation()"><button type="button" class="btn-sm badge-blue" onclick="reopenHistorySessionAsWorkout('${s.id}')">Reprendre</button>${appState.inlineConfirmDeleteId === s.id ? `<button type="button" class="btn-sm btn-danger" onclick="deleteHistorySessionConfirmed('${s.id}')">Confirmer</button>` : `<button type="button" class="btn-sm btn-danger" onclick="askInlineDeleteHistory('${s.id}')">🗑</button>`}</div></div>`).join("") : `<div class="muted" style="text-align:center;padding:10px 4px;">Aucune séance ce jour-là.</div>`}</div><button type="button" class="btn-primary" style="width:100%;" onclick="toggleCalendarAddForm()">${appState.showCalendarAddForm ? "Fermer l'ajout" : "+ Ajouter une séance"}</button>${appState.showCalendarAddForm ? `<div class="cal-add-box"><div class="row-flex"><button type="button" class="btn-sm ${appState.calendarAddMode === "program" ? "badge-blue" : "btn-ghost"}" onclick="setCalendarAddMode('program')">Programme enregistré</button><button type="button" class="btn-sm ${appState.calendarAddMode === "custom" ? "badge-blue" : "btn-ghost"}" onclick="setCalendarAddMode('custom')">Séance libre</button></div>${appState.calendarAddMode === "program" ? `<select onchange="appState.calendarSelectedProgramSessionId = this.value; persist();">${allProg.map((ps) => `<option value="${ps.id}" ${ps.id === selectedProgId ? "selected" : ""}>${escapeHtml(ps.name)}</option>`).join("")}</select><div class="row-flex" style="justify-content:flex-end;"><button type="button" class="btn-ghost btn-sm" onclick="toggleCalendarAddForm()">Annuler</button><button type="button" class="btn-primary btn-sm" onclick="addProgramSessionOnCalendarDay()">Valider</button></div>` : `<input id="cal-add-name" type="text" placeholder="Nom (ex. Dos biceps bas)" value="${escapeHtml(appState.calendarDraftName || "")}" oninput="appState.calendarDraftName = this.value; persist();" /><div class="row-flex" style="justify-content:flex-end;"><button type="button" class="btn-ghost btn-sm" onclick="toggleCalendarAddForm()">Annuler</button><button type="button" class="btn-primary btn-sm" onclick="openMusclePickerForCalendarSession()">Valider</button></div>`}</div>` : ""}</div></div>`;
+      return `<div class="modal-backdrop" onclick="closeCalendarDayModal()"><div class="modal-card modal-compact" onclick="event.stopPropagation()"><div class="row-between" style="margin-bottom:10px;"><h3 class="card-title">${toShortDate(iso)}</h3><button type="button" class="btn-ghost btn-sm" onclick="closeCalendarDayModal()">✕</button></div><div class="cal-day-list">${sessions.length ? sessions.map((s) => `<div class="cal-day-row" onclick="handleHistoryRowClick('${s.id}')" ondblclick="reopenHistorySessionAsWorkout('${s.id}')"><div><div class="cal-day-name">${escapeHtml(s.sessionName)}</div><div class="cal-day-dur">${formatMinutesLabel(s.durationSec)}</div></div><div class="row-flex" onclick="event.stopPropagation()"><button type="button" class="btn-sm badge-blue" onclick="reopenHistorySessionAsWorkout('${s.id}')">Reprendre</button>${appState.inlineConfirmDeleteId === s.id ? `<button type="button" class="btn-sm btn-danger" onclick="deleteHistorySessionConfirmed('${s.id}')">Confirmer</button>` : `<button type="button" class="btn-sm btn-danger" onclick="askInlineDeleteHistory('${s.id}')">🗑</button>`}</div></div>`).join("") : `<div class="muted" style="text-align:center;padding:10px 4px;">Aucune séance ce jour-là.</div>`}</div><button type="button" class="btn-primary" style="width:100%;" onclick="toggleCalendarAddForm()">${appState.showCalendarAddForm ? "Fermer l'ajout" : "+ Ajouter une séance"}</button>${appState.showCalendarAddForm ? `<div class="cal-add-box"><div class="row-flex"><button type="button" class="btn-sm ${appState.calendarAddMode === "program" ? "badge-blue" : "btn-ghost"}" onclick="setCalendarAddMode('program')">Programme enregistré</button><button type="button" class="btn-sm ${appState.calendarAddMode === "custom" ? "badge-blue" : "btn-ghost"}" onclick="setCalendarAddMode('custom')">Séance libre</button></div>${appState.calendarAddMode === "program" ? `<select onchange="appState.calendarSelectedProgramSessionId = this.value; persist();">${allProg.map((ps) => `<option value="${ps.id}" ${ps.id === selectedProgId ? "selected" : ""}>${escapeHtml(ps.name)}</option>`).join("")}</select><div class="row-flex" style="justify-content:flex-end;"><button type="button" class="btn-ghost btn-sm" onclick="toggleCalendarAddForm()">Annuler</button><button type="button" class="btn-primary btn-sm" onclick="addProgramSessionOnCalendarDay()">Valider</button></div>` : `<input id="cal-add-name" type="text" placeholder="Nom (ex. biceps dos)" value="${escapeHtml(appState.calendarDraftName || "")}" oninput="appState.calendarDraftName = this.value; persist();" /><div class="row-flex" style="justify-content:flex-end;"><button type="button" class="btn-ghost btn-sm" onclick="toggleCalendarAddForm()">Annuler</button><button type="button" class="btn-primary btn-sm" onclick="openMusclePickerForCalendarSession()">Valider</button></div>`}</div>` : ""}</div></div>`;
     }
 
     function renderMusclePickerModal() {
@@ -780,7 +821,9 @@
 
     function renderRestTimerAboveExercises(curExo) {
       const rt = appState.restTimer, signed = getRestSignedSeconds();
-      const stateClass = (rt.running && signed <= -10) ? "overtime" : ((rt.running && signed <= 0 && signed > -10) ? "alert-zero" : "");
+      const isOvertime = (rt.running || typeof rt.pausedRemainingSec === "number") && signed < 0;
+      const isZeroAlert = rt.running && signed === 0;
+      const stateClass = isOvertime ? "overtime" : (isZeroAlert ? "alert-zero" : "");
       const exoRestSec = getInitialRestForExercise(curExo);
       const isPaused = !rt.running && typeof rt.pausedRemainingSec === "number";
       const remainingSets = (curExo?.sets || []).filter((s) => !s.completed).length;
@@ -794,7 +837,7 @@
               <button type="button" class="btn-sm" onclick="adjustRestSeconds(15)">+15s</button>
               ${rt.running ? `<button type="button" class="btn-sm" onclick="pauseRestTimer()">Pause</button>` : ""}
               ${isPaused ? `<button type="button" class="btn-sm btn-primary" onclick="resumeRestTimer()">Reprendre</button>` : ""}
-              ${(rt.running || isPaused) ? `<button type="button" class="btn-sm btn-warn badge-amber" onclick="razRestTimer()">RAZ</button><button type="button" class="btn-sm btn-danger" onclick="stopRestTimer()">OFF</button>` : ""}
+              ${(rt.running || isPaused) ? `<button type="button" class="btn-sm badge-amber" onclick="razRestTimer()">RAZ</button><button type="button" class="btn-sm btn-danger" onclick="stopRestTimer()">OFF</button>` : ""}
             </div>
           </div>
           <div class="rest-center-row">
@@ -808,18 +851,17 @@
     function renderFloatingTimerBar(curExo) {
       if (!appState.activeWorkout || appState.activeWorkout.hideTimer) return "";
       const rt = appState.restTimer, signed = getRestSignedSeconds();
+      const isOvertime = (rt.running || typeof rt.pausedRemainingSec === "number") && signed < 0;
       const isPaused = !rt.running && typeof rt.pausedRemainingSec === "number";
       const sets = curExo?.sets || [];
       const remainingSets = sets.filter((s) => !s.completed).length;
       const nextIdx = sets.findIndex((s) => !s.completed);
       const nextSet = nextIdx !== -1 ? sets[nextIdx] : null;
       const lastSet = sets[sets.length - 1] || null;
-      const targetLabel = nextSet
-        ? `Dernière à valider : #${nextIdx + 1} (${nextSet.weight || 0}kg×${nextSet.reps || 0})`
-        : `Dernière série : ${lastSet ? `${lastSet.weight || 0}kg×${lastSet.reps || 0}` : "—"}`;
+      const targetLabel = nextSet ? `Dernière à valider : #${nextIdx + 1} (${nextSet.weight || 0}kg×${nextSet.reps || 0})` : `Dernière série : ${lastSet ? `${lastSet.weight || 0}kg×${lastSet.reps || 0}` : "—"}`;
 
       return `
-        <div class="floating-timer-bar">
+        <div class="floating-timer-bar ${isOvertime ? "overtime" : ""} ${isRestClockVisible ? "" : "visible"}" id="floatingTimerBar">
           <button type="button" class="floating-timer-meta" onclick="scrollToRestClock()">
             <div class="floating-timer-clock" id="floating-rest-digits">${formatClockSigned(signed)}</div>
             <div class="floating-timer-sub">Reste ${remainingSets}/${sets.length} • ${escapeHtml(targetLabel)}</div>
@@ -894,7 +936,7 @@
 
       let html = renderCalendarStripBeforeWorkout();
       const programSessions = getAllProgramSessions();
-      html += `<div class="card"><div class="row-between" style="margin-bottom:10px;"><h2 class="card-title">Séance</h2><button type="button" class="btn-primary btn-sm" onclick="toggleFreeBuilder()">${appState.showFreeBuilder ? "Fermer" : "+ Séance de A à Z"}</button></div>${appState.showFreeBuilder ? `<div style="background:var(--bg-surface-2);border:1px solid var(--border);border-radius:var(--radius-md);padding:12px;margin-bottom:12px;"><input id="free-session-name" type="text" placeholder="Nom de la séance (ex. Dos biceps bas)" value="${escapeHtml(appState.freeSessionName)}" style="margin-bottom:8px;" oninput="appState.freeSessionName = this.value; persist();" /><button type="button" class="btn-primary btn-sm" onclick="openMusclePickerForFreeSession()">Démarrer</button></div>` : ""}${programSessions.map((ps) => `<div class="session-row"><button type="button" class="session-row-main" onclick="startTemplateById('${ps.id}')"><div class="session-row-title">${escapeHtml(ps.name)}</div><div class="dim">${escapeHtml(ps.programName)}</div></button><button type="button" class="btn-sm btn-primary" onclick="startTemplateById('${ps.id}')">Démarrer</button></div>`).join("")}</div>`;
+      html += `<div class="card"><div class="row-between" style="margin-bottom:10px;"><h2 class="card-title">Séance</h2><button type="button" class="btn-primary btn-sm" onclick="toggleFreeBuilder()">${appState.showFreeBuilder ? "Fermer" : "+ Séance de A à Z"}</button></div>${appState.showFreeBuilder ? `<div style="background:var(--bg-surface-2);border:1px solid var(--border);border-radius:var(--radius-md);padding:12px;margin-bottom:12px;"><input id="free-session-name" type="text" placeholder="Nom de la séance (ex. biceps dos)" value="${escapeHtml(appState.freeSessionName)}" style="margin-bottom:8px;" oninput="appState.freeSessionName = this.value; persist();" /><button type="button" class="btn-primary btn-sm" onclick="openMusclePickerForFreeSession()">Démarrer</button></div>` : ""}${programSessions.map((ps) => `<div class="session-row"><button type="button" class="session-row-main" onclick="startTemplateById('${ps.id}')"><div class="session-row-title">${escapeHtml(ps.name)}</div><div class="dim">${escapeHtml(ps.programName)}</div></button><button type="button" class="btn-sm btn-primary" onclick="startTemplateById('${ps.id}')">Démarrer</button></div>`).join("")}</div>`;
       if (appState.recapData) { const r = appState.recapData; html += `<div class="card" style="border-color:rgba(34,197,94,0.5);"><div class="row-between"><h3 class="card-title">${escapeHtml(r.sessionName)}</h3><button type="button" class="btn-ghost btn-sm" onclick="closeRecap()">Fermer</button></div><div class="grid-2" style="margin-top:10px;"><div class="stat-box"><div class="dim">Durée</div><div class="stat-val">${r.durationSec ? formatDuration(r.durationSec) : "—"}</div></div><div class="stat-box"><div class="dim">Exercices</div><div class="stat-val">${r.completedExercisesCount}/${r.plannedExercisesCount}</div></div></div></div>`; }
       return html;
     }
@@ -917,6 +959,32 @@
       attach(document.getElementById("muscleTabsH"), 1.4); attach(document.getElementById("equipSubtabs"), 1.3); attach(document.getElementById("exoPillBar"), 1.35); attach(document.getElementById("stripCalScroll"), 1.2);
     }
 
+    function updateFloatingTimerVisibility() {
+      const topClock = document.getElementById("restClockTop");
+      const bar = document.getElementById("floatingTimerBar");
+      if (!bar) return;
+      if (!topClock) { isRestClockVisible = true; bar.classList.remove("visible"); return; }
+      const rect = topClock.getBoundingClientRect();
+      const visible = rect.bottom > 0 && rect.top < (window.innerHeight - 68 - 76);
+      isRestClockVisible = visible;
+      bar.classList.toggle("visible", !visible);
+    }
+
+    function bindRestClockVisibilityObserver() {
+      if (restClockObserver) { restClockObserver.disconnect(); restClockObserver = null; }
+      const topClock = document.getElementById("restClockTop");
+      if (topClock && "IntersectionObserver" in window) {
+        restClockObserver = new IntersectionObserver((entries) => {
+          const entry = entries[0];
+          isRestClockVisible = Boolean(entry && entry.isIntersecting);
+          const bar = document.getElementById("floatingTimerBar");
+          if (bar) bar.classList.toggle("visible", !isRestClockVisible);
+        }, { threshold: 0.15 });
+        restClockObserver.observe(topClock);
+      }
+      updateFloatingTimerVisibility();
+    }
+
     function centerCalendarOnSelectedDay() { const calEl = document.getElementById("stripCalScroll"); if (!calEl) return; const activePill = calEl.querySelector(`.day-pill[data-iso="${appState.selectedCalendarDate || toIsoDate()}"]`); if (!activePill) return; calEl.scrollLeft = Math.max(0, calEl.scrollLeft + ((activePill.getBoundingClientRect().left - calEl.getBoundingClientRect().left) - (calEl.clientWidth - activePill.getBoundingClientRect().width) / 2)); }
     function centerActiveExercisePill() { const bar = document.getElementById("exoPillBar"), aw = appState.activeWorkout; if (!bar || !aw) return; const pill = bar.querySelector(`.exo-pill[data-exo-idx="${aw.currentExerciseIndex}"]`); if (!pill) return; bar.scrollLeft = Math.max(0, bar.scrollLeft + ((pill.getBoundingClientRect().left - bar.getBoundingClientRect().left) - (bar.clientWidth - pill.getBoundingClientRect().width) / 2)); }
 
@@ -928,12 +996,16 @@
 
       document.getElementById("app").innerHTML = `<div class="app-shell"><div class="top-bar"><div class="brand-title"><span class="brand-dot"></span><span>IronLog</span></div><span class="badge">PWA • Local</span></div>${appState.activeTab === "seance" ? renderSeanceTab() : ""}</div>${renderMonthModal()}${renderCalendarDayModal()}${renderMusclePickerModal()}${renderSleepPopupModal()}${renderConfirmDeleteModal()}<nav class="bottom-nav"><button type="button" class="nav-btn ${appState.activeTab === "seance" ? "active" : ""}" onclick="switchTab('seance')"><span class="nav-icon">🏋️</span><span>Séance</span></button><button type="button" class="nav-btn ${appState.activeTab === "stats" ? "active" : ""}" onclick="switchTab('stats')"><span class="nav-icon">📈</span><span>Stats</span></button><button type="button" class="nav-btn ${appState.activeTab === "exercices" ? "active" : ""}" onclick="switchTab('exercices')"><span class="nav-icon">📚</span><span>Exercices</span></button><button type="button" class="nav-btn ${appState.activeTab === "programmes" ? "active" : ""}" onclick="switchTab('programmes')"><span class="nav-icon">🗓️</span><span>Programmes</span></button><button type="button" class="nav-btn ${appState.activeTab === "profil" ? "active" : ""}" onclick="switchTab('profil')"><span class="nav-icon">👤</span><span>Profil</span></button></nav>`;
       bindDragScroll();
+      bindRestClockVisibilityObserver();
 
       const calEl = document.getElementById("stripCalScroll");
       if (calEl) { if (typeof prevCalScroll === "number") calEl.scrollLeft = prevCalScroll; else { needsCenterTodayOnNextRender = false; requestAnimationFrame(() => requestAnimationFrame(() => centerCalendarOnSelectedDay())); } }
       if (appState.activeWorkout) requestAnimationFrame(() => centerActiveExercisePill());
       if (preservePickerScroll) { const tabsEl = document.getElementById("muscleTabsH"), equipEl = document.getElementById("equipSubtabs"), listEl = document.getElementById("muscleExoList"); if (tabsEl) tabsEl.scrollLeft = prevTabsScroll; if (equipEl) equipEl.scrollLeft = prevEquipScroll; if (listEl) listEl.scrollTop = prevListScroll; }
     }
+
+    window.addEventListener("scroll", updateFloatingTimerVisibility, { passive: true });
+    window.addEventListener("resize", updateFloatingTimerVisibility, { passive: true });
 
     document.addEventListener("visibilitychange", () => {
       const aw = appState.activeWorkout, rt = appState.restTimer;
@@ -1028,6 +1100,10 @@
         const signed = getRestSignedSeconds(), txt = formatClockSigned(signed);
         const d = document.getElementById("rest-clock-digits"); if (d) d.textContent = txt;
         const f = document.getElementById("floating-rest-digits"); if (f) f.textContent = txt;
+        const topClock = document.getElementById("restClockTop");
+        const bar = document.getElementById("floatingTimerBar");
+        if (topClock) topClock.classList.toggle("overtime", signed < 0);
+        if (bar) bar.classList.toggle("overtime", signed < 0);
         document.title = `${txt} • IronLog`;
         if (signed <= 0 && !rt.alertFired) { rt.alertFired = true; playRestAlert(); sendSleepNotification("IronLog • Repos terminé", "C'est reparti pour la série suivante."); }
       } else if (document.title !== baseTitle) document.title = baseTitle;
