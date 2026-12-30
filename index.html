@@ -159,7 +159,6 @@
     .rest-scrub-thumb { position: absolute; top: 4px; bottom: 4px; width: 48px; left: calc(50% - 24px); border-radius: 8px; background: var(--accent-soft); border: 1px solid var(--accent); pointer-events: none; transition: transform 0.05s linear; }
 
     .prev-perf-line { margin-top: 3px; font-size: 12px; color: var(--text-muted); }
-    .prev-perf-max { color: #fcd34d; font-weight: 650; }
     .exo-note-input { margin-bottom: 10px; padding: 7px 10px; font-size: 12.5px; background: var(--bg-surface-2); }
     .exo-rename-row { display: flex; gap: 6px; margin-bottom: 10px; }
 
@@ -185,7 +184,6 @@
 
     .lib-exo-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; border-radius: var(--radius-sm); background: var(--bg-surface-2); border: 1px solid var(--border); margin-bottom: 8px; cursor: pointer; }
     .lib-exo-row:hover { border-color: var(--border-strong); }
-    .lib-exo-row.archived { opacity: 0.58; }
     .lib-form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
 
     .row-flex { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
@@ -217,13 +215,13 @@
 
   <script>
     const DB_NAME = "ironlog_pwa_db";
-    const DB_VERSION = 1;
+    const DB_VERSION = 3;
     const STORE_NAME = "kv_store";
-    const STATE_KEY = "app_state_v1";
+    const STATE_KEY = "app_state_v3";
     const EQUIPMENT_CATEGORIES = ["Machine", "Poulie", "Barre", "Haltère", "Poids de corps"];
     const MUSCLE_GROUPS = [
-      "Pectoraux", "Dos", "Épaules", "Biceps", "Triceps",
-      "Quadriceps", "Ischio-jambiers", "Fessiers", "Mollets", "Abdos"
+      "Pectoraux", "Quadriceps", "Dos et trapèzes", "Abdos", "Biceps",
+      "Épaules", "Fessiers", "Ischio-jambiers", "Mollets", "Triceps", "Avant-bras"
     ];
 
     const StorageRepository = (() => {
@@ -305,11 +303,6 @@
 
     function inferEquipment(ex) {
       if (ex && EQUIPMENT_CATEGORIES.includes(ex.equipment)) return ex.equipment;
-      const name = (ex?.name || "").toLowerCase();
-      if (name.includes("dips") || name.includes("tractions") || name.includes("pompes") || name.includes("suspendu")) return "Poids de corps";
-      if (name.includes("poulie") || name.includes("vis-à-vis") || name.includes("tirage") || name.includes("face pull")) return "Poulie";
-      if (name.includes("machine") || name.includes("convergent") || name.includes("butterfly") || name.includes("presse") || name.includes("hack") || name.includes("leg curl") || name.includes("leg extension") || name.includes("pupitre")) return "Machine";
-      if (name.includes("haltère") || name.includes("haltères")) return "Haltère";
       return "Barre";
     }
 
@@ -319,92 +312,204 @@
       const chest = m.includes("pectoraux") ? "#3b82f6" : "#334155";
       const back = m.includes("dos") ? "#3b82f6" : "#334155";
       const shoulders = m.includes("épaule") ? "#3b82f6" : "#334155";
-      const arms = m.includes("biceps") || m.includes("triceps") ? "#3b82f6" : "#334155";
+      const arms = m.includes("biceps") || m.includes("triceps") || m.includes("avant-bras") ? "#3b82f6" : "#334155";
       const quads = m.includes("quadriceps") ? "#3b82f6" : "#334155";
-      const hamstrings = m.includes("ischio") || m.includes("fessier") ? "#3b82f6" : "#334155";
+      const hamstrings = m.includes("ischio") || m.includes("fessier") || m.includes("mollet") ? "#3b82f6" : "#334155";
       if (isBack) return `<svg class="muscle-svg" viewBox="0 0 36 48" aria-hidden="true"><circle cx="18" cy="7" r="4" fill="#475569" /><path d="M9 14 Q18 11 27 14 L25 26 L11 26 Z" fill="${back}" /><rect x="4" y="15" width="4.5" height="13" rx="2" fill="${arms}" /><rect x="27.5" y="15" width="4.5" height="13" rx="2" fill="${arms}" /><rect x="11" y="27" width="6" height="17" rx="2.5" fill="${hamstrings}" /><rect x="19" y="27" width="6" height="17" rx="2.5" fill="${hamstrings}" /></svg>`;
       return `<svg class="muscle-svg" viewBox="0 0 36 48" aria-hidden="true"><circle cx="18" cy="7" r="4" fill="#475569" /><circle cx="10" cy="14" r="3.2" fill="${shoulders}" /><circle cx="26" cy="14" r="3.2" fill="${shoulders}" /><rect x="11" y="13" width="6.5" height="9" rx="2" fill="${chest}" /><rect x="18.5" y="13" width="6.5" height="9" rx="2" fill="${chest}" /><rect x="4" y="17" width="4.5" height="12" rx="2" fill="${arms}" /><rect x="27.5" y="17" width="4.5" height="12" rx="2" fill="${arms}" /><rect x="11" y="27" width="6" height="17" rx="2.5" fill="${quads}" /><rect x="19" y="27" width="6" height="17" rx="2.5" fill="${quads}" /></svg>`;
     }
 
     function createGymExercisesCatalog() {
+      const add = (group, equipment, name, rest = 120) => {
+        const slug = normalizeMuscleText(`${group}-${equipment}-${name}`).replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+        return { id: `ex-${slug}`, name, primaryMuscle: group, equipment, defaultRestSec: rest, note: "", isCustom: false };
+      };
       return [
-        { id: "ex-pec-plat-barre", name: "Développé couché barre (Milieu)", primaryMuscle: "Pectoraux", equipment: "Barre", defaultRestSec: 150, note: "", isCustom: false, archived: false },
-        { id: "ex-pec-incline-barre", name: "Développé incliné barre (Haut)", primaryMuscle: "Pectoraux", equipment: "Barre", defaultRestSec: 150, note: "", isCustom: false, archived: false },
-        { id: "ex-pec-decline-barre", name: "Développé décliné barre (Bas)", primaryMuscle: "Pectoraux", equipment: "Barre", defaultRestSec: 150, note: "", isCustom: false, archived: false },
-        { id: "ex-pec-incline-machine", name: "Convergent incliné machine (Haut)", primaryMuscle: "Pectoraux", equipment: "Machine", defaultRestSec: 120, note: "", isCustom: false, archived: false },
-        { id: "ex-pec-butterfly", name: "Butterfly / Pec deck (Isolation)", primaryMuscle: "Pectoraux", equipment: "Machine", defaultRestSec: 90, note: "", isCustom: false, archived: false },
-        { id: "ex-pec-presse-convergente-plate", name: "Presse convergente plate machine", primaryMuscle: "Pectoraux", equipment: "Machine", defaultRestSec: 120, note: "", isCustom: false, archived: false },
-        { id: "ex-pec-poulie-vis", name: "Vis-à-vis poulie haute (Bas)", primaryMuscle: "Pectoraux", equipment: "Poulie", defaultRestSec: 90, note: "", isCustom: false, archived: false },
-        { id: "ex-pec-poulie-basse", name: "Poulie basse relevé (Haut)", primaryMuscle: "Pectoraux", equipment: "Poulie", defaultRestSec: 90, note: "", isCustom: false, archived: false },
-        { id: "ex-pec-plat-halteres", name: "Développé couché haltères (Milieu)", primaryMuscle: "Pectoraux", equipment: "Haltère", defaultRestSec: 120, note: "", isCustom: false, archived: false },
-        { id: "ex-pec-incline-halteres", name: "Développé incliné haltères (Haut)", primaryMuscle: "Pectoraux", equipment: "Haltère", defaultRestSec: 120, note: "", isCustom: false, archived: false },
-        { id: "ex-pec-decline-halteres", name: "Développé décliné haltères (Bas)", primaryMuscle: "Pectoraux", equipment: "Haltère", defaultRestSec: 120, note: "", isCustom: false, archived: false },
-        { id: "ex-pec-ecarte-halteres", name: "Écarté couché haltères (Intérieur)", primaryMuscle: "Pectoraux", equipment: "Haltère", defaultRestSec: 90, note: "", isCustom: false, archived: false },
-        { id: "ex-pec-ecarte-incline", name: "Écarté incliné haltères (Haut/Int.)", primaryMuscle: "Pectoraux", equipment: "Haltère", defaultRestSec: 90, note: "", isCustom: false, archived: false },
-        { id: "ex-pec-pullover-haltere", name: "Pull-over haltère travers banc", primaryMuscle: "Pectoraux", equipment: "Haltère", defaultRestSec: 90, note: "", isCustom: false, archived: false },
-        { id: "ex-pec-dips", name: "Dips pectoraux lestés (Bas)", primaryMuscle: "Pectoraux", equipment: "Poids de corps", defaultRestSec: 120, note: "", isCustom: false, archived: false },
-        { id: "ex-pec-pompes-lestees", name: "Pompes lestées", primaryMuscle: "Pectoraux", equipment: "Poids de corps", defaultRestSec: 90, note: "", isCustom: false, archived: false },
-        { id: "ex-dos-row-barre", name: "Rowing barre buste penché", primaryMuscle: "Dos", equipment: "Barre", defaultRestSec: 120, note: "", isCustom: false, archived: false },
-        { id: "ex-dos-tbar", name: "Rowing T-Bar / Landmine", primaryMuscle: "Dos", equipment: "Barre", defaultRestSec: 120, note: "", isCustom: false, archived: false },
-        { id: "ex-dos-sdt", name: "Soulevé de terre traditionnel", primaryMuscle: "Dos", equipment: "Barre", defaultRestSec: 180, note: "", isCustom: false, archived: false },
-        { id: "ex-dos-row-haltere", name: "Rowing unilatéral haltère", primaryMuscle: "Dos", equipment: "Haltère", defaultRestSec: 120, note: "", isCustom: false, archived: false },
-        { id: "ex-dos-tirage-vert", name: "Tirage vertical poulie haute", primaryMuscle: "Dos", equipment: "Poulie", defaultRestSec: 120, note: "", isCustom: false, archived: false },
-        { id: "ex-dos-tirage-horiz", name: "Tirage horizontal poulie", primaryMuscle: "Dos", equipment: "Poulie", defaultRestSec: 120, note: "", isCustom: false, archived: false },
-        { id: "ex-dos-pullover", name: "Pull-over poulie haute", primaryMuscle: "Dos", equipment: "Poulie", defaultRestSec: 90, note: "", isCustom: false, archived: false },
-        { id: "ex-dos-tirage-neutre", name: "Tirage vertical prise neutre", primaryMuscle: "Dos", equipment: "Poulie", defaultRestSec: 120, note: "", isCustom: false, archived: false },
-        { id: "ex-dos-tractions", name: "Tractions pronation", primaryMuscle: "Dos", equipment: "Poids de corps", defaultRestSec: 150, note: "", isCustom: false, archived: false },
-        { id: "ex-ep-militaire-barre", name: "Développé militaire barre", primaryMuscle: "Épaules", equipment: "Barre", defaultRestSec: 150, note: "", isCustom: false, archived: false },
-        { id: "ex-ep-militaire-halteres", name: "Développé militaire haltères", primaryMuscle: "Épaules", equipment: "Haltère", defaultRestSec: 120, note: "", isCustom: false, archived: false },
-        { id: "ex-ep-elev-lat", name: "Élévations latérales haltères", primaryMuscle: "Épaules", equipment: "Haltère", defaultRestSec: 90, note: "", isCustom: false, archived: false },
-        { id: "ex-ep-elev-front", name: "Élévations frontales haltères / disque", primaryMuscle: "Épaules", equipment: "Haltère", defaultRestSec: 75, note: "", isCustom: false, archived: false },
-        { id: "ex-ep-elev-poulie", name: "Élévations latérales poulie", primaryMuscle: "Épaules", equipment: "Poulie", defaultRestSec: 90, note: "", isCustom: false, archived: false },
-        { id: "ex-ep-facepull", name: "Face pull poulie haute", primaryMuscle: "Épaules", equipment: "Poulie", defaultRestSec: 75, note: "", isCustom: false, archived: false },
-        { id: "ex-ep-oiseau", name: "Oiseau / Reverse pec deck", primaryMuscle: "Épaules", equipment: "Machine", defaultRestSec: 90, note: "", isCustom: false, archived: false },
-        { id: "ex-bi-barre", name: "Curl barre droite / EZ", primaryMuscle: "Biceps", equipment: "Barre", defaultRestSec: 90, note: "", isCustom: false, archived: false },
-        { id: "ex-bi-incline", name: "Curl incliné haltères", primaryMuscle: "Biceps", equipment: "Haltère", defaultRestSec: 90, note: "", isCustom: false, archived: false },
-        { id: "ex-bi-marteau", name: "Curl marteau", primaryMuscle: "Biceps", equipment: "Haltère", defaultRestSec: 90, note: "", isCustom: false, archived: false },
-        { id: "ex-bi-larry-scott", name: "Curl pupitre / Larry Scott", primaryMuscle: "Biceps", equipment: "Machine", defaultRestSec: 90, note: "", isCustom: false, archived: false },
-        { id: "ex-bi-poulie-basse", name: "Curl poulie basse barre", primaryMuscle: "Biceps", equipment: "Poulie", defaultRestSec: 75, note: "", isCustom: false, archived: false },
-        { id: "ex-tri-barre-front", name: "Barre au front (Skullcrusher)", primaryMuscle: "Triceps", equipment: "Barre", defaultRestSec: 120, note: "", isCustom: false, archived: false },
-        { id: "ex-tri-poulie", name: "Extension triceps poulie corde", primaryMuscle: "Triceps", equipment: "Poulie", defaultRestSec: 90, note: "", isCustom: false, archived: false },
-        { id: "ex-tri-barre-poulie", name: "Extension triceps poulie barre droite", primaryMuscle: "Triceps", equipment: "Poulie", defaultRestSec: 90, note: "", isCustom: false, archived: false },
-        { id: "ex-tri-nuque", name: "Extension triceps au-dessus de la tête", primaryMuscle: "Triceps", equipment: "Poulie", defaultRestSec: 90, note: "", isCustom: false, archived: false },
-        { id: "ex-quad-squat", name: "Squat barre nuque", primaryMuscle: "Quadriceps", equipment: "Barre", defaultRestSec: 180, note: "", isCustom: false, archived: false },
-        { id: "ex-quad-fentes", name: "Fentes bulgares / haltères", primaryMuscle: "Quadriceps", equipment: "Haltère", defaultRestSec: 120, note: "", isCustom: false, archived: false },
-        { id: "ex-quad-presse", name: "Presse à cuisses", primaryMuscle: "Quadriceps", equipment: "Machine", defaultRestSec: 150, note: "", isCustom: false, archived: false },
-        { id: "ex-quad-extension", name: "Leg extension", primaryMuscle: "Quadriceps", equipment: "Machine", defaultRestSec: 90, note: "", isCustom: false, archived: false },
-        { id: "ex-quad-hack", name: "Hack squat machine", primaryMuscle: "Quadriceps", equipment: "Machine", defaultRestSec: 150, note: "", isCustom: false, archived: false },
-        { id: "ex-ischio-rdl", name: "Soulevé de terre roumain", primaryMuscle: "Ischio-jambiers", equipment: "Barre", defaultRestSec: 150, note: "", isCustom: false, archived: false },
-        { id: "ex-ischio-goodmorning", name: "Good morning barre", primaryMuscle: "Ischio-jambiers", equipment: "Barre", defaultRestSec: 120, note: "", isCustom: false, archived: false },
-        { id: "ex-ischio-curl", name: "Leg curl allongé / assis", primaryMuscle: "Ischio-jambiers", equipment: "Machine", defaultRestSec: 90, note: "", isCustom: false, archived: false },
-        { id: "ex-fess-hipthrust", name: "Hip thrust barre", primaryMuscle: "Fessiers", equipment: "Barre", defaultRestSec: 150, note: "", isCustom: false, archived: false },
-        { id: "ex-fess-kickback", name: "Kickback poulie / machine", primaryMuscle: "Fessiers", equipment: "Poulie", defaultRestSec: 75, note: "", isCustom: false, archived: false },
-        { id: "ex-mollets-debout", name: "Extensions mollets machine", primaryMuscle: "Mollets", equipment: "Machine", defaultRestSec: 90, note: "", isCustom: false, archived: false },
-        { id: "ex-mollets-assis", name: "Extensions mollets assis", primaryMuscle: "Mollets", equipment: "Machine", defaultRestSec: 75, note: "", isCustom: false, archived: false },
-        { id: "ex-abdos-crunch", name: "Crunch poulie haute", primaryMuscle: "Abdos", equipment: "Poulie", defaultRestSec: 75, note: "", isCustom: false, archived: false },
-        { id: "ex-abdos-releve-jambes", name: "Relevé de jambes suspendu", primaryMuscle: "Abdos", equipment: "Poids de corps", defaultRestSec: 75, note: "", isCustom: false, archived: false }
+        // Pectoraux
+        add("Pectoraux", "Poulie", "Écartés poulie vis-à-vis milieux", 90),
+        add("Pectoraux", "Poulie", "Écarté poulie vis-à-vis bas", 90),
+        add("Pectoraux", "Poulie", "Écartés à la poulie vis-à-vis haute", 90),
+        add("Pectoraux", "Machine", "Développé convergent prise horizontale", 120),
+        add("Pectoraux", "Machine", "Développé convergent prise verticale", 120),
+        add("Pectoraux", "Machine", "Pec fly", 90),
+        add("Pectoraux", "Barre", "Développé couché barre", 150),
+        add("Pectoraux", "Barre", "Développé incliné barre", 150),
+        add("Pectoraux", "Barre", "Développé décliné barre", 150),
+        add("Pectoraux", "Barre", "Développé incliné Smith barre", 150),
+        add("Pectoraux", "Barre", "Développé couché Smith barre", 150),
+        add("Pectoraux", "Barre", "Développé décliné Smith barre", 150),
+        add("Pectoraux", "Haltère", "Développé couché aux haltères", 120),
+        add("Pectoraux", "Haltère", "Écartés couchés haltères", 90),
+        add("Pectoraux", "Haltère", "Développé incliné haltères", 120),
+        add("Pectoraux", "Haltère", "Développé décliné aux haltères", 120),
+        add("Pectoraux", "Poids de corps", "Pompes pectoraux", 90),
+        add("Pectoraux", "Poids de corps", "Dips", 120),
+        add("Pectoraux", "Poids de corps", "Pompes", 90),
+
+        // Quadriceps
+        add("Quadriceps", "Machine", "Hack squat", 150),
+        add("Quadriceps", "Machine", "Presse à cuisses", 150),
+        add("Quadriceps", "Machine", "Squat barre guidée (Smith)", 150),
+        add("Quadriceps", "Machine", "Leg extension", 90),
+        add("Quadriceps", "Machine", "Presse à cuisses poids libre", 150),
+        add("Quadriceps", "Barre", "Squat", 180),
+        add("Quadriceps", "Barre", "Fentes guidées alternées", 120),
+        add("Quadriceps", "Barre", "Fentes en déplacement", 120),
+        add("Quadriceps", "Barre", "Fente bulgare", 120),
+        add("Quadriceps", "Haltère", "Squat haltère", 120),
+        add("Quadriceps", "Haltère", "Squat haltères avec cale", 120),
+        add("Quadriceps", "Haltère", "Fente", 120),
+        add("Quadriceps", "Haltère", "Fentes haltères en déplacement", 120),
+        add("Quadriceps", "Haltère", "Fente bulgare haltères", 120),
+        add("Quadriceps", "Poids de corps", "Fente", 90),
+        add("Quadriceps", "Poids de corps", "Fentes en déplacement", 90),
+        add("Quadriceps", "Poids de corps", "Fente bulgare", 90),
+
+        // Dos et trapèzes
+        add("Dos et trapèzes", "Machine", "Tirage horizontal machine", 120),
+        add("Dos et trapèzes", "Machine", "Rowing convergent unilatéral", 120),
+        add("Dos et trapèzes", "Machine", "Tirage convergent dos", 120),
+        add("Dos et trapèzes", "Machine", "Shrugs Smith (barre guidée)", 120),
+        add("Dos et trapèzes", "Machine", "Rowing Smith (barre guidée)", 120),
+        add("Dos et trapèzes", "Poulie", "Tirage vertical neutre", 120),
+        add("Dos et trapèzes", "Poulie", "Tirage vertical pronation", 120),
+        add("Dos et trapèzes", "Poulie", "Tirage grand dorsal sans banc", 120),
+        add("Dos et trapèzes", "Poulie", "Tirage grand dorsal banc", 120),
+        add("Dos et trapèzes", "Poulie", "Face pull", 75),
+        add("Dos et trapèzes", "Poulie", "Pull-over corde", 90),
+        add("Dos et trapèzes", "Poulie", "Pull-over poulie haute", 90),
+        add("Dos et trapèzes", "Poulie", "Pull-over unilatéral poulie haute", 90),
+        add("Dos et trapèzes", "Poulie", "Tirage horizontal unilatéral", 120),
+        add("Dos et trapèzes", "Poulie", "Tirage horizontal", 120),
+        add("Dos et trapèzes", "Poulie", "Tirage horizontal neutre", 120),
+        add("Dos et trapèzes", "Poulie", "Tirage horizontal pronation", 120),
+        add("Dos et trapèzes", "Poulie", "Élévations Y poulie", 90),
+        add("Dos et trapèzes", "Barre", "Shrugs barre", 120),
+        add("Dos et trapèzes", "Barre", "Rowing buste penché supination", 120),
+        add("Dos et trapèzes", "Barre", "Rowing buste penché pronation", 120),
+        add("Dos et trapèzes", "Barre", "Soulevé de terre", 180),
+        add("Dos et trapèzes", "Haltère", "Rowing buste penché haltères (trapèzes)", 120),
+        add("Dos et trapèzes", "Haltère", "Rowing banc incliné haltères (trapèzes)", 120),
+        add("Dos et trapèzes", "Haltère", "Shrugs banc incliné haltères", 120),
+        add("Dos et trapèzes", "Haltère", "Shrugs haltères", 120),
+        add("Dos et trapèzes", "Haltère", "Rowing unilatéral haltère", 120),
+        add("Dos et trapèzes", "Poids de corps", "Tractions supination", 150),
+        add("Dos et trapèzes", "Poids de corps", "Tractions pronation", 150),
+        add("Dos et trapèzes", "Poids de corps", "Tractions neutre", 150),
+
+        // Abdos
+        add("Abdos", "Poulie", "Crunch poulie haute", 75),
+        add("Abdos", "Poids de corps", "Crunch bicyclette", 75),
+        add("Abdos", "Poids de corps", "Hollow hold", 75),
+        add("Abdos", "Poids de corps", "Sit-up", 75),
+
+        // Biceps
+        add("Biceps", "Machine", "Curl pupitre machine", 90),
+        add("Biceps", "Poulie", "Curl marteau poulie basse", 75),
+        add("Biceps", "Poulie", "Curl unilatéral poulie basse", 75),
+        add("Biceps", "Poulie", "Curl barre poulie basse", 75),
+        add("Biceps", "Poulie", "Curl barre poulie basse banc incliné", 75),
+        add("Biceps", "Barre", "Curl barre", 90),
+        add("Biceps", "Barre", "Curl barre pronation", 90),
+        add("Biceps", "Barre", "Curl barre EZ pronation", 90),
+        add("Biceps", "Barre", "Curl pupitre", 90),
+        add("Biceps", "Haltère", "Curl haltères debout", 90),
+        add("Biceps", "Haltère", "Curl haltères banc", 90),
+        add("Biceps", "Haltère", "Curl concentré", 75),
+        add("Biceps", "Haltère", "Spider curl haltères", 90),
+        add("Biceps", "Haltère", "Curl Zottman", 90),
+        add("Biceps", "Haltère", "Curl marteau banc", 90),
+        add("Biceps", "Haltère", "Curl incliné", 90),
+        add("Biceps", "Poids de corps", "Tractions supination (biceps)", 150),
+
+        // Épaules
+        add("Épaules", "Machine", "Développé militaire Smith (barre guidée)", 120),
+        add("Épaules", "Poulie", "Oiseau unilatéral poulie", 90),
+        add("Épaules", "Poulie", "Oiseau vis-à-vis arrière d'épaule", 90),
+        add("Épaules", "Poulie", "Face pull corde", 75),
+        add("Épaules", "Poulie", "Face pull banc incliné", 75),
+        add("Épaules", "Poulie", "Élévations latérales poulie basse unilatéral", 90),
+        add("Épaules", "Poulie", "Élévations frontales corde", 75),
+        add("Épaules", "Barre", "Développé militaire (Overhead press)", 150),
+        add("Épaules", "Barre", "Clean and press", 150),
+        add("Épaules", "Barre", "Tirage menton", 120),
+        add("Épaules", "Haltère", "Élévations latérales banc incliné", 90),
+        add("Épaules", "Haltère", "Oiseau buste penché", 90),
+        add("Épaules", "Haltère", "Développé militaire haltères", 120),
+        add("Épaules", "Haltère", "Élévations latérales", 90),
+        add("Épaules", "Haltère", "Élévations frontales disque", 75),
+
+        // Fessiers
+        add("Fessiers", "Machine", "Kick up Smith fessiers", 120),
+        add("Fessiers", "Machine", "Kneeling squat Smith fessiers", 120),
+        add("Fessiers", "Machine", "Machine abducteurs", 90),
+        add("Fessiers", "Poulie", "Pull-through", 90),
+        add("Fessiers", "Poulie", "Kickback poulie basse", 75),
+        add("Fessiers", "Barre", "Sumo deadlift", 180),
+        add("Fessiers", "Barre", "Hip thrust", 150),
+        add("Fessiers", "Barre", "Hip thrust unilatéral", 120),
+        add("Fessiers", "Barre", "Fentes statiques guidées pied avant surélevé", 120),
+        add("Fessiers", "Haltère", "Goblet squat sumo", 120),
+        add("Fessiers", "Haltère", "Hip thrust haltères", 120),
+        add("Fessiers", "Haltère", "Step up fessiers", 120),
+        add("Fessiers", "Poids de corps", "Clamshell", 60),
+        add("Fessiers", "Poids de corps", "Abduction sur le côté fessiers", 60),
+        add("Fessiers", "Poids de corps", "Hyperextension fessiers", 90),
+        add("Fessiers", "Poids de corps", "Frog pump", 75),
+        add("Fessiers", "Poids de corps", "Step up", 90),
+
+        // Ischio-jambiers
+        add("Ischio-jambiers", "Machine", "Leg curl assis", 90),
+        add("Ischio-jambiers", "Machine", "Leg curl allongé", 90),
+        add("Ischio-jambiers", "Barre", "Soulevé de terre jambes tendues barre", 150),
+        add("Ischio-jambiers", "Haltère", "Soulevé de terre jambes tendues haltère", 150),
+        add("Ischio-jambiers", "Poids de corps", "Hyperextension (ischios)", 90),
+
+        // Mollets
+        add("Mollets", "Machine", "Mollets debout Smith (barre guidée)", 90),
+        add("Mollets", "Machine", "Mollets assis machine", 75),
+        add("Mollets", "Machine", "Extensions mollets presse à cuisses", 90),
+        add("Mollets", "Barre", "Mollets debout barre", 90),
+        add("Mollets", "Poids de corps", "Mollets debout poids de corps", 75),
+
+        // Triceps
+        add("Triceps", "Machine", "Dips machine", 120),
+        add("Triceps", "Poulie", "Extensions triceps poulie haute", 90),
+        add("Triceps", "Poulie", "Extensions triceps corde", 90),
+        add("Triceps", "Poulie", "Extensions corde nuque", 90),
+        add("Triceps", "Poulie", "Extensions banc poulie inversées", 90),
+        add("Triceps", "Poulie", "Barre au front banc incliné poulie", 90),
+        add("Triceps", "Barre", "Barre au front", 120),
+        add("Triceps", "Barre", "Barre au front banc incliné", 120),
+        add("Triceps", "Barre", "California press", 120),
+        add("Triceps", "Barre", "Extensions corde banc (barre/EZ)", 90),
+        add("Triceps", "Haltère", "Extensions triceps allongées haltères", 90),
+        add("Triceps", "Poids de corps", "Pompes diamant", 90),
+
+        // Avant-bras
+        add("Avant-bras", "Barre", "Wrist curl barre", 75),
+        add("Avant-bras", "Barre", "Wrist extension barre", 75),
+        add("Avant-bras", "Haltère", "Wrist curl haltères", 75),
+        add("Avant-bras", "Haltère", "Wrist extension haltères", 75)
       ];
     }
 
     function mergeCatalogWithSaved(savedExercises) {
       const catalog = createGymExercisesCatalog();
+      const catalogIds = new Set(catalog.map((e) => e.id));
       const byId = new Map(catalog.map((e) => [e.id, e]));
       (savedExercises || []).forEach((ex) => {
-        if (!ex || !ex.id) return;
-        const base = byId.get(ex.id);
-        byId.set(ex.id, {
-          ...(base || {}),
-          ...ex,
-          equipment: inferEquipment(ex),
-          note: ex.note || base?.note || "",
-          isCustom: typeof ex.isCustom === "boolean" ? ex.isCustom : !base,
-          archived: Boolean(ex.archived)
-        });
+        if (!ex || !ex.id || !ex.isCustom || catalogIds.has(ex.id)) return;
+        byId.set(ex.id, { ...ex, equipment: inferEquipment(ex), note: ex.note || "", isCustom: true });
       });
       return Array.from(byId.values());
     }
 
     function createInitialState() {
+      const catalog = createGymExercisesCatalog();
+      const firstBench = catalog.find((e) => e.primaryMuscle === "Pectoraux" && e.equipment === "Barre") || catalog[0];
+      const firstRow = catalog.find((e) => e.primaryMuscle === "Dos et trapèzes" && e.equipment === "Barre") || catalog[0];
+      const firstSquat = catalog.find((e) => e.primaryMuscle === "Quadriceps" && e.equipment === "Barre") || catalog[0];
       return {
         activeTab: "seance",
         selectedCalendarDate: null,
@@ -433,7 +538,6 @@
         libSearchQuery: "",
         libMuscleFilter: "Tous",
         libEquipFilter: "Tous",
-        libShowArchived: false,
         libDetailExerciseId: null,
         libEditorOpen: false,
         libEditingId: null,
@@ -445,14 +549,14 @@
         libDraftPulley: "",
         libDraftNote: "",
         libConfirmDeleteId: null,
-        exercises: createGymExercisesCatalog(),
+        exercises: catalog,
         programs: [
           {
             id: "prog-upper-lower",
             name: "Upper / Lower",
             sessions: [
-              { id: "sess-upper-a", name: "Upper A", items: [{ id: "i1", exerciseId: "ex-pec-plat-barre", restSec: 150, sets: [{ isWarmup: true, weight: 40, reps: 10 }, { isWarmup: false, weight: 80, reps: 8 }] }, { id: "i2", exerciseId: "ex-dos-row-barre", restSec: 120, sets: [{ isWarmup: false, weight: 70, reps: 9 }] }] },
-              { id: "sess-lower-a", name: "Lower A", items: [{ id: "i3", exerciseId: "ex-quad-squat", restSec: 180, sets: [{ isWarmup: false, weight: 100, reps: 6 }] }] }
+              { id: "sess-upper-a", name: "Upper A", items: [{ id: "i1", exerciseId: firstBench.id, restSec: 150, sets: [{ isWarmup: true, weight: 40, reps: 10 }, { isWarmup: false, weight: 80, reps: 8 }] }, { id: "i2", exerciseId: firstRow.id, restSec: 120, sets: [{ isWarmup: false, weight: 70, reps: 9 }] }] },
+              { id: "sess-lower-a", name: "Lower A", items: [{ id: "i3", exerciseId: firstSquat.id, restSec: 180, sets: [{ isWarmup: false, weight: 100, reps: 6 }] }] }
             ]
           }
         ],
@@ -490,11 +594,12 @@
     function rankMusclesBySessionName(muscles, sessionName) {
       const txt = normalizeMuscleText(sessionName);
       const rules = [
-        { tokens: ["dos", "back", "tirage", "rowing"], muscle: "Dos" },
+        { tokens: ["dos", "back", "tirage", "rowing", "trapeze"], muscle: "Dos et trapèzes" },
         { tokens: ["bicep", "biscep", "curl"], muscle: "Biceps" },
         { tokens: ["pec", "poitrine", "bench", "push"], muscle: "Pectoraux" },
         { tokens: ["epaule", "delt", "militaire"], muscle: "Épaules" },
         { tokens: ["tricep", "tri"], muscle: "Triceps" },
+        { tokens: ["avant-bras", "wrist"], muscle: "Avant-bras" },
         { tokens: ["bas", "jambe", "leg", "quad", "squat", "lower"], muscle: "Quadriceps" },
         { tokens: ["ischio", "rdl"], muscle: "Ischio-jambiers" },
         { tokens: ["fess", "glute", "hip"], muscle: "Fessiers" },
@@ -566,8 +671,7 @@
 
     function openMusclePickerForFreeSession() {
       const name = (document.getElementById("free-session-name")?.value || appState.freeSessionName || "Séance libre").trim();
-      const activeExos = (appState.exercises || []).filter((e) => !e.archived);
-      const muscles = rankMusclesBySessionName([...new Set(activeExos.map((e) => e.primaryMuscle || "Autre"))], name);
+      const muscles = rankMusclesBySessionName([...new Set((appState.exercises || []).map((e) => e.primaryMuscle || "Autre"))], name);
       appState.freeSessionName = name || "Séance libre"; appState.musclePickerTarget = "free_session"; appState.activeMuscleTab = muscles[0] || "Pectoraux"; appState.activeEquipmentFilter = null; appState.calendarPickedExerciseIds = []; appState.showMusclePickerModal = true;
       persist(); render();
     }
@@ -599,7 +703,8 @@
     function reopenHistorySessionAsWorkout(historyId) {
       const hist = appState.history.find((h) => h.id === historyId); if (!hist) return;
       const isPastDay = hist.date < toIsoDate();
-      const items = (hist.exercises || []).length ? hist.exercises.map((it) => ({ ...it, note: it.note || "", initialRestSec: it.initialRestSec ?? it.restSec ?? 120 })) : [{ uid: `r-${Date.now()}`, exerciseId: "ex-pec-plat-barre", exerciseName: "Développé couché barre (Milieu)", primaryMuscle: "Pectoraux", note: "", restSec: 120, initialRestSec: 120, sets: buildSetsForExercise("ex-pec-plat-barre", null) }];
+      const fallbackExo = appState.exercises[0] || { id: "ex-custom", name: "Exercice", primaryMuscle: "Pectoraux" };
+      const items = (hist.exercises || []).length ? hist.exercises.map((it) => ({ ...it, note: it.note || "", initialRestSec: it.initialRestSec ?? it.restSec ?? 120 })) : [{ uid: `r-${Date.now()}`, exerciseId: fallbackExo.id, exerciseName: fallbackExo.name, primaryMuscle: fallbackExo.primaryMuscle, note: "", restSec: 120, initialRestSec: 120, sets: buildSetsForExercise(fallbackExo.id, null) }];
       appState.activeWorkout = { sessionId: hist.id, sessionName: hist.sessionName, startedAt: Date.now() - (hist.durationSec || 0) * 1000, hideTimer: isPastDay, manualDurationMin: Math.round((hist.durationSec || 0) / 60), currentExerciseIndex: 0, items };
       appState.confirmCancelWorkout = false; appState.editingSessionName = false; appState.editingExerciseName = false; appState.showRestEditor = false;
       appState.restTimer.durationSec = items[0]?.initialRestSec || 120; appState.restTimer.running = false; appState.restTimer.endTimestamp = null; appState.restTimer.pausedRemainingSec = null; appState.restTimer.accumulatedRestSec = hist.restTakenSec || 0; appState.restTimer.alertFired = false;
@@ -620,16 +725,16 @@
       persist(); render();
     }
 
-    function openMusclePickerForCalendarSession() { const name = (document.getElementById("cal-add-name")?.value || appState.calendarDraftName || "").trim(); if (!name) return; const muscles = rankMusclesBySessionName([...new Set((appState.exercises || []).filter((e) => !e.archived).map((e) => e.primaryMuscle || "Autre"))], name); appState.calendarDraftName = name; appState.musclePickerTarget = "calendar_session"; appState.activeMuscleTab = muscles[0] || "Pectoraux"; appState.activeEquipmentFilter = null; appState.calendarPickedExerciseIds = []; appState.showMusclePickerModal = true; render(); }
-    function openMusclePickerForActiveWorkout() { if (!appState.activeWorkout) return; const muscles = rankMusclesBySessionName([...new Set((appState.exercises || []).filter((e) => !e.archived).map((e) => e.primaryMuscle || "Autre"))], appState.activeWorkout.sessionName); appState.musclePickerTarget = "active_workout"; appState.activeMuscleTab = muscles[0] || "Pectoraux"; appState.activeEquipmentFilter = null; appState.calendarPickedExerciseIds = []; appState.showMusclePickerModal = true; render(); }
+    function openMusclePickerForCalendarSession() { const name = (document.getElementById("cal-add-name")?.value || appState.calendarDraftName || "").trim(); if (!name) return; const muscles = rankMusclesBySessionName([...new Set((appState.exercises || []).map((e) => e.primaryMuscle || "Autre"))], name); appState.calendarDraftName = name; appState.musclePickerTarget = "calendar_session"; appState.activeMuscleTab = muscles[0] || "Pectoraux"; appState.activeEquipmentFilter = null; appState.calendarPickedExerciseIds = []; appState.showMusclePickerModal = true; render(); }
+    function openMusclePickerForActiveWorkout() { if (!appState.activeWorkout) return; const muscles = rankMusclesBySessionName([...new Set((appState.exercises || []).map((e) => e.primaryMuscle || "Autre"))], appState.activeWorkout.sessionName); appState.musclePickerTarget = "active_workout"; appState.activeMuscleTab = muscles[0] || "Pectoraux"; appState.activeEquipmentFilter = null; appState.calendarPickedExerciseIds = []; appState.showMusclePickerModal = true; render(); }
 
     function confirmMusclePickedSession() {
       const existingIds = appState.musclePickerTarget === "active_workout" ? getActiveWorkoutExerciseIds() : new Set();
       const picked = (appState.calendarPickedExerciseIds || []).filter((id) => !existingIds.has(id)).map((id) => appState.exercises.find((e) => e.id === id)).filter(Boolean);
       const makeItems = (list, prefix) => list.map((ex, idx) => { const baseRest = ex.defaultRestSec || 120; return { uid: `${prefix}-${Date.now()}-${idx}`, exerciseId: ex.id, exerciseName: ex.name, primaryMuscle: ex.primaryMuscle, note: ex.note || "", restSec: baseRest, initialRestSec: baseRest, sets: buildSetsForExercise(ex.id, null) }; });
-      if (appState.musclePickerTarget === "free_session") { const chosen = picked.length ? picked : [appState.exercises.find((e) => !e.archived) || appState.exercises[0]].filter(Boolean); const items = makeItems(chosen, "free"); appState.activeWorkout = { sessionId: `free-${Date.now()}`, sessionName: (appState.freeSessionName || "Séance libre").trim(), startedAt: Date.now(), hideTimer: false, currentExerciseIndex: 0, items }; appState.restTimer.durationSec = items[0]?.initialRestSec || 120; appState.showFreeBuilder = false; appState.freeSelectedExerciseIds = []; appState.showMusclePickerModal = false; appState.activeEquipmentFilter = null; appState.calendarPickedExerciseIds = []; appState.confirmCancelWorkout = false; appState.editingSessionName = false; appState.editingExerciseName = false; appState.showRestEditor = false; appState.recapData = null; persist(); requestWakeLockIfNeeded(); render(); return; }
+      if (appState.musclePickerTarget === "free_session") { const chosen = picked.length ? picked : [appState.exercises[0]].filter(Boolean); const items = makeItems(chosen, "free"); appState.activeWorkout = { sessionId: `free-${Date.now()}`, sessionName: (appState.freeSessionName || "Séance libre").trim(), startedAt: Date.now(), hideTimer: false, currentExerciseIndex: 0, items }; appState.restTimer.durationSec = items[0]?.initialRestSec || 120; appState.showFreeBuilder = false; appState.freeSelectedExerciseIds = []; appState.showMusclePickerModal = false; appState.activeEquipmentFilter = null; appState.calendarPickedExerciseIds = []; appState.confirmCancelWorkout = false; appState.editingSessionName = false; appState.editingExerciseName = false; appState.showRestEditor = false; appState.recapData = null; persist(); requestWakeLockIfNeeded(); render(); return; }
       if (appState.musclePickerTarget === "active_workout" && appState.activeWorkout) { const aw = appState.activeWorkout, added = makeItems(picked, "add"); if (added.length) { const prevLen = aw.items.length; aw.items.push(...added); aw.currentExerciseIndex = prevLen; appState.restTimer.durationSec = added[0].initialRestSec || 120; } appState.showMusclePickerModal = false; appState.activeEquipmentFilter = null; appState.calendarPickedExerciseIds = []; persist(); render(); return; }
-      const dateIso = appState.calendarModalDate || appState.selectedCalendarDate || toIsoDate(), name = (appState.calendarDraftName || "Séance").trim(), items = makeItems(picked.length ? picked : [appState.exercises.find((e) => !e.archived) || appState.exercises[0]].filter(Boolean), "p"), histId = `hist-${Date.now()}`;
+      const dateIso = appState.calendarModalDate || appState.selectedCalendarDate || toIsoDate(), name = (appState.calendarDraftName || "Séance").trim(), items = makeItems(picked.length ? picked : [appState.exercises[0]].filter(Boolean), "p"), histId = `hist-${Date.now()}`;
       appState.history.push({ id: histId, date: dateIso, sessionName: name, durationSec: 0, restTakenSec: 0, plannedExercisesCount: items.length, completedExercisesCount: 0, exercises: items });
       appState.selectedCalendarDate = dateIso; appState.showMusclePickerModal = false; appState.activeEquipmentFilter = null; appState.monthModalDate = null; appState.calendarModalDate = null; appState.showCalendarAddForm = false; appState.confirmCancelWorkout = false; appState.editingSessionName = false; appState.editingExerciseName = false; appState.showRestEditor = false; appState.calendarDraftName = ""; appState.calendarPickedExerciseIds = [];
       appState.activeWorkout = { sessionId: histId, sessionName: name, startedAt: Date.now(), hideTimer: true, manualDurationMin: 0, currentExerciseIndex: 0, items };
@@ -639,7 +744,6 @@
     function getFilteredExercisesList() {
       const q = normalizeMuscleText(appState.libSearchQuery);
       return (appState.exercises || [])
-        .filter((e) => appState.libShowArchived ? true : !e.archived)
         .filter((e) => appState.libMuscleFilter === "Tous" || e.primaryMuscle === appState.libMuscleFilter)
         .filter((e) => appState.libEquipFilter === "Tous" || inferEquipment(e) === appState.libEquipFilter)
         .filter((e) => !q || normalizeMuscleText(`${e.name} ${e.primaryMuscle} ${inferEquipment(e)} ${e.note || ""}`).includes(q))
@@ -649,27 +753,24 @@
 
     function renderExerciseRowsHtml(filtered) {
       if (!filtered.length) return `<div class="muted" style="text-align:center;padding:16px 6px;">Aucun exercice trouvé.</div>`;
-      return filtered.map((ex) => {
-        const archBadge = ex.archived ? `<span class="badge badge-amber">Archivé</span>` : "";
-        return `<div class="lib-exo-row ${ex.archived ? "archived" : ""}" onclick="openExerciseDetail('${ex.id}')"><div class="muscle-exo-left">${renderMusclePictogram(ex.primaryMuscle)}<div><div class="cal-day-name">${escapeHtml(ex.name)} ${archBadge}</div><div class="muscle-exo-sub">${escapeHtml(ex.primaryMuscle)} • ${escapeHtml(ex.equipment)} • Repos ${ex.defaultRestSec || 120}s${ex.note ? ` • ${escapeHtml(ex.note)}` : ""}</div></div></div><div class="row-flex" onclick="event.stopPropagation()"><button type="button" class="btn-ghost btn-sm" onclick="openExerciseEditor('${ex.id}')">Modifier</button></div></div>`;
-      }).join("");
+      return filtered.map((ex) => `<div class="lib-exo-row" onclick="openExerciseDetail('${ex.id}')"><div class="muscle-exo-left">${renderMusclePictogram(ex.primaryMuscle)}<div><div class="cal-day-name">${escapeHtml(ex.name)}</div><div class="muscle-exo-sub">${escapeHtml(ex.primaryMuscle)} • ${escapeHtml(ex.equipment)} • Repos ${ex.defaultRestSec || 120}s${ex.note ? ` • ${escapeHtml(ex.note)}` : ""}</div></div></div><div class="row-flex" onclick="event.stopPropagation()"><button type="button" class="btn-ghost btn-sm" onclick="openExerciseEditor('${ex.id}')">Modifier</button></div></div>`).join("");
     }
 
     function updateExercicesListDom() {
-      const activeList = (appState.exercises || []).filter((e) => !e.archived);
+      const allExos = appState.exercises || [];
       const filtered = getFilteredExercisesList();
       const countEl = document.getElementById("lib-count");
       const listEl = document.getElementById("lib-exo-list");
-      if (countEl) countEl.textContent = `${filtered.length} affiché${filtered.length > 1 ? "s" : ""} • ${activeList.length} actifs`;
+      if (countEl) countEl.textContent = `${filtered.length} affiché${filtered.length > 1 ? "s" : ""} • ${allExos.length} exercices`;
       if (listEl) listEl.innerHTML = renderExerciseRowsHtml(filtered);
     }
 
     function renderExercicesTab() {
-      const activeList = (appState.exercises || []).filter((e) => !e.archived);
-      const muscles = [...new Set(activeList.map((e) => e.primaryMuscle || "Autre"))];
+      const allExos = appState.exercises || [];
+      const muscles = [...new Set(allExos.map((e) => e.primaryMuscle || "Autre"))];
       const filtered = getFilteredExercisesList();
 
-      const detailExo = appState.libDetailExerciseId ? (appState.exercises || []).find((e) => e.id === appState.libDetailExerciseId) : null;
+      const detailExo = appState.libDetailExerciseId ? allExos.find((e) => e.id === appState.libDetailExerciseId) : null;
       const detailUsed = detailExo ? isExerciseReferenced(detailExo.id) : false;
       const detailParts = detailExo ? parseNoteParts(detailExo.note) : { seat: "", pulley: "", free: "" };
 
@@ -677,11 +778,11 @@
         ? `<div class="modal-backdrop modal-backdrop-top" onclick="closeExerciseEditor()"><div class="modal-card modal-compact" onclick="event.stopPropagation()"><div class="row-between" style="margin-bottom:10px;"><h3 class="card-title">${appState.libEditingId ? "Modifier l'exercice" : "Nouvel exercice"}</h3><button type="button" class="btn-ghost btn-sm" onclick="closeExerciseEditor()">✕</button></div><label class="field-label-mini">Nom</label><input type="text" style="margin-bottom:10px;" value="${escapeHtml(appState.libDraftName)}" oninput="appState.libDraftName = this.value;" placeholder="Ex. Rowing poulie basse" /><div class="field-label-mini">Groupe musculaire</div><div class="muscle-tabs-wrap"><div class="muscle-tabs-h no-scrollbar" id="libMuscleTabsH">${MUSCLE_GROUPS.map((m) => `<button type="button" class="muscle-tab-btn ${appState.libDraftMuscle === m ? "active" : ""}" onclick="selectLibDraftMuscle('${m}')">${renderMusclePictogram(m)}<span>${m}</span></button>`).join("")}</div></div><div class="field-label-mini">Équipement</div><div class="equip-subtabs no-scrollbar" id="libEquipTabs">${EQUIPMENT_CATEGORIES.map((eq) => `<button type="button" class="equip-subtab-btn ${appState.libDraftEquip === eq ? "active" : ""}" onclick="selectLibDraftEquip('${eq}')">${eq}</button>`).join("")}</div><label class="field-label-mini">Repos par défaut (secondes)</label><input type="text" inputmode="numeric" pattern="[0-9]*" style="margin-bottom:10px;" value="${appState.libDraftRestSec}" oninput="const v = digitsOnly(this.value); this.value = v; appState.libDraftRestSec = Math.max(5, Number(v) || 120);" /><div class="lib-form-grid"><div><label class="field-label-mini">Siège</label><input type="text" inputmode="numeric" pattern="[0-9]*" value="${escapeHtml(appState.libDraftSeat)}" oninput="const v = digitsOnly(this.value); this.value = v; appState.libDraftSeat = v;" placeholder="Ex. 4" /></div><div><label class="field-label-mini">Poulie</label><input type="text" inputmode="numeric" pattern="[0-9]*" value="${escapeHtml(appState.libDraftPulley)}" oninput="const v = digitsOnly(this.value); this.value = v; appState.libDraftPulley = v;" placeholder="Ex. 6" /></div></div><label class="field-label-mini">Note repère libre</label><input type="text" style="margin-bottom:12px;" value="${escapeHtml(appState.libDraftNote)}" oninput="appState.libDraftNote = this.value;" placeholder="Prise, angle, repère perso..." /><div class="row-between"><button type="button" class="btn-ghost" onclick="closeExerciseEditor()">Annuler</button><button type="button" class="btn-primary" onclick="saveExerciseEditor()">Enregistrer</button></div></div></div>`
         : "";
 
-      const detailModal = detailExo
-        ? `<div class="modal-backdrop modal-backdrop-top" onclick="closeExerciseDetail()"><div class="modal-card modal-compact" onclick="event.stopPropagation()"><div class="row-between" style="margin-bottom:10px;"><div class="row-flex">${renderMusclePictogram(detailExo.primaryMuscle)}<div><h3 class="card-title">${escapeHtml(detailExo.name)}</h3><div class="dim">${escapeHtml(detailExo.primaryMuscle)} • ${escapeHtml(inferEquipment(detailExo))} • ${detailExo.defaultRestSec || 120}s</div></div></div><button type="button" class="btn-ghost btn-sm" onclick="closeExerciseDetail()">✕</button></div>${(detailParts.seat || detailParts.pulley || detailParts.free) ? `<div class="card card-compact" style="margin-bottom:12px;"><div class="dim">Réglages & note repère</div>${detailParts.seat ? `<div><strong>Siège :</strong> ${escapeHtml(detailParts.seat)}</div>` : ""}${detailParts.pulley ? `<div><strong>Poulie :</strong> ${escapeHtml(detailParts.pulley)}</div>` : ""}${detailParts.free ? `<div>${escapeHtml(detailParts.free)}</div>` : ""}</div>` : `<div class="muted" style="margin-bottom:12px;">Aucune note repère enregistrée.</div>`}<div class="row-between" style="gap:6px;"><button type="button" class="btn-primary btn-sm" onclick="useExerciseInWorkout('${detailExo.id}')">Ajouter en séance</button><button type="button" class="btn-ghost btn-sm" onclick="openExerciseEditor('${detailExo.id}')">Modifier</button>${appState.libConfirmDeleteId === detailExo.id ? `<button type="button" class="btn-danger btn-sm" onclick="confirmDeleteOrArchiveExercise('${detailExo.id}')">${detailUsed ? "Archiver" : "Confirmer"}</button>` : `<button type="button" class="btn-danger btn-sm" onclick="askDeleteOrArchiveExercise('${detailExo.id}')">${detailUsed ? "Archiver" : "Supprimer"}</button>`}</div></div></div>`
+      const detailModal = !appState.libEditorOpen && detailExo
+        ? `<div class="modal-backdrop modal-backdrop-top" onclick="closeExerciseDetail()"><div class="modal-card modal-compact" onclick="event.stopPropagation()"><div class="row-between" style="margin-bottom:10px;"><div class="row-flex">${renderMusclePictogram(detailExo.primaryMuscle)}<div><h3 class="card-title">${escapeHtml(detailExo.name)}</h3><div class="dim">${escapeHtml(detailExo.primaryMuscle)} • ${escapeHtml(inferEquipment(detailExo))} • ${detailExo.defaultRestSec || 120}s</div></div></div><button type="button" class="btn-ghost btn-sm" onclick="closeExerciseDetail()">✕</button></div>${(detailParts.seat || detailParts.pulley || detailParts.free) ? `<div class="card card-compact" style="margin-bottom:12px;"><div class="dim">Réglages & note repère</div>${detailParts.seat ? `<div><strong>Siège :</strong> ${escapeHtml(detailParts.seat)}</div>` : ""}${detailParts.pulley ? `<div><strong>Poulie :</strong> ${escapeHtml(detailParts.pulley)}</div>` : ""}${detailParts.free ? `<div>${escapeHtml(detailParts.free)}</div>` : ""}</div>` : `<div class="muted" style="margin-bottom:12px;">Aucune note repère enregistrée.</div>`}<div class="row-between" style="gap:6px;"><button type="button" class="btn-primary btn-sm" onclick="useExerciseInWorkout('${detailExo.id}')">Ajouter en séance</button><button type="button" class="btn-ghost btn-sm" onclick="openExerciseEditor('${detailExo.id}')">Modifier</button>${appState.libConfirmDeleteId === detailExo.id ? `<button type="button" class="btn-danger btn-sm" onclick="confirmDeleteExercise('${detailExo.id}')">Confirmer</button>` : `<button type="button" class="btn-danger btn-sm" onclick="askDeleteExercise('${detailExo.id}')">${detailUsed ? "Retirer" : "Supprimer"}</button>`}</div></div></div>`
         : "";
 
-      return `<div class="card"><div class="row-between" style="margin-bottom:10px;"><div><h2 class="card-title">Exercices</h2><div class="dim" id="lib-count">${filtered.length} affiché${filtered.length > 1 ? "s" : ""} • ${activeList.length} actifs</div></div><button type="button" class="btn-primary btn-sm" onclick="openExerciseEditor(null)">+ Exercice</button></div><div style="margin-bottom:10px;"><input id="lib-search-input" type="text" placeholder="Rechercher un exercice, réglage, groupe..." value="${escapeHtml(appState.libSearchQuery)}" oninput="setLibSearch(this.value)" /></div><div class="equip-subtabs no-scrollbar" id="libMuscleFilterBar" style="margin-bottom:6px;"><button type="button" class="equip-subtab-btn ${appState.libMuscleFilter === "Tous" ? "active" : ""}" onclick="setLibMuscleFilter('Tous')">Tous groupes</button>${muscles.map((m) => `<button type="button" class="equip-subtab-btn ${appState.libMuscleFilter === m ? "active" : ""}" onclick="setLibMuscleFilter('${escapeHtml(m)}')">${escapeHtml(m)}</button>`).join("")}</div><div class="row-between" style="margin-bottom:10px;"><div class="equip-subtabs no-scrollbar" id="libEquipFilterBar" style="margin-bottom:0;flex:1;"><button type="button" class="equip-subtab-btn ${appState.libEquipFilter === "Tous" ? "active" : ""}" onclick="setLibEquipFilter('Tous')">Tous</button>${EQUIPMENT_CATEGORIES.map((eq) => `<button type="button" class="equip-subtab-btn ${appState.libEquipFilter === eq ? "active" : ""}" onclick="setLibEquipFilter('${escapeHtml(eq)}')">${escapeHtml(eq)}</button>`).join("")}</div><button type="button" class="btn-ghost btn-sm" onclick="toggleLibArchived()">${appState.libShowArchived ? "Masquer archivés" : "Voir archivés"}</button></div><div id="lib-exo-list">${renderExerciseRowsHtml(filtered)}</div></div>${editorModal}${detailModal}`;
+      return `<div class="card"><div class="row-between" style="margin-bottom:10px;"><div><h2 class="card-title">Exercices</h2><div class="dim" id="lib-count">${filtered.length} affiché${filtered.length > 1 ? "s" : ""} • ${allExos.length} exercices</div></div><button type="button" class="btn-primary btn-sm" onclick="openExerciseEditor(null)">+ Exercice</button></div><div style="margin-bottom:10px;"><input id="lib-search-input" type="text" placeholder="Rechercher un exercice, réglage, groupe..." value="${escapeHtml(appState.libSearchQuery)}" oninput="setLibSearch(this.value)" /></div><div class="equip-subtabs no-scrollbar" id="libMuscleFilterBar" style="margin-bottom:6px;"><button type="button" class="equip-subtab-btn ${appState.libMuscleFilter === "Tous" ? "active" : ""}" onclick="setLibMuscleFilter('Tous')">Tous groupes</button>${muscles.map((m) => `<button type="button" class="equip-subtab-btn ${appState.libMuscleFilter === m ? "active" : ""}" onclick="setLibMuscleFilter('${escapeHtml(m)}')">${escapeHtml(m)}</button>`).join("")}</div><div class="equip-subtabs no-scrollbar" id="libEquipFilterBar" style="margin-bottom:10px;"><button type="button" class="equip-subtab-btn ${appState.libEquipFilter === "Tous" ? "active" : ""}" onclick="setLibEquipFilter('Tous')">Tous</button>${EQUIPMENT_CATEGORIES.map((eq) => `<button type="button" class="equip-subtab-btn ${appState.libEquipFilter === eq ? "active" : ""}" onclick="setLibEquipFilter('${escapeHtml(eq)}')">${escapeHtml(eq)}</button>`).join("")}</div><div id="lib-exo-list">${renderExerciseRowsHtml(filtered)}</div></div>${editorModal}${detailModal}`;
     }
 
     function renderCalendarStripBeforeWorkout() {
@@ -713,7 +814,7 @@
     function renderMusclePickerModal() {
       if (!appState.showMusclePickerModal) return "";
       const grouped = {};
-      (appState.exercises || []).filter((e) => !e.archived).forEach((ex) => { const m = ex.primaryMuscle || "Autre"; (grouped[m] ||= []).push({ ...ex, equipment: inferEquipment(ex) }); });
+      (appState.exercises || []).forEach((ex) => { const m = ex.primaryMuscle || "Autre"; (grouped[m] ||= []).push({ ...ex, equipment: inferEquipment(ex) }); });
       const contextName = appState.musclePickerTarget === "free_session" ? appState.freeSessionName : (appState.musclePickerTarget === "active_workout" ? appState.activeWorkout?.sessionName : appState.calendarDraftName);
       const muscles = rankMusclesBySessionName(Object.keys(grouped), contextName);
       const currentMuscle = muscles.includes(appState.activeMuscleTab) ? appState.activeMuscleTab : (muscles[0] || "");
@@ -722,7 +823,7 @@
       const filteredExercises = activeEquip ? muscleExercises.filter((ex) => ex.equipment === activeEquip) : muscleExercises;
       const alreadyInWorkoutIds = appState.musclePickerTarget === "active_workout" ? getActiveWorkoutExerciseIds() : new Set();
       const listHtml = filteredExercises.length ? filteredExercises.map((ex) => { const locked = alreadyInWorkoutIds.has(ex.id), active = appState.calendarPickedExerciseIds.includes(ex.id); return `<button type="button" class="muscle-exo-item ${active ? "selected" : ""} ${locked ? "locked" : ""}" ${locked ? "disabled" : `onclick="togglePickedExercise('${ex.id}')"`}><div class="muscle-exo-left">${renderMusclePictogram(ex.primaryMuscle)}<div><div class="cal-day-name">${escapeHtml(ex.name)}</div><div class="muscle-exo-sub">${escapeHtml(ex.equipment)}</div></div></div><span class="badge ${locked ? "" : (active ? "badge-blue" : "")}">${locked ? "Déjà" : (active ? "✓" : "+")}</span></button>`; }).join("") : `<div class="muted" style="text-align:center;padding:14px 6px;">Aucun exercice dans cette catégorie pour ${escapeHtml(currentMuscle)}.</div>`;
-      return `<div class="modal-backdrop modal-backdrop-top" onclick="closeMusclePickerModal()"><div class="modal-card modal-compact" onclick="event.stopPropagation()"><div class="row-between" style="margin-bottom:10px;"><h3 class="card-title">Groupes musculaires</h3><div class="row-flex"><button type="button" class="btn-ghost btn-sm" onclick="resetExercisesCatalog()">Reset exo</button><button type="button" class="btn-ghost btn-sm" onclick="closeMusclePickerModal()">✕</button></div></div><div class="muscle-tabs-wrap"><div class="muscle-tabs-h no-scrollbar" id="muscleTabsH" role="tablist">${muscles.map((muscle) => { const count = (grouped[muscle] || []).filter((ex) => appState.calendarPickedExerciseIds.includes(ex.id)).length; return `<button type="button" class="muscle-tab-btn ${muscle === currentMuscle ? "active" : ""}" onclick="selectMuscleTab('${escapeHtml(muscle)}')">${renderMusclePictogram(muscle)}<span>${escapeHtml(muscle)}${count ? ` (${count})` : ""}</span></button>`; }).join("")}</div></div><div class="equip-subtabs no-scrollbar" id="equipSubtabs" role="tablist"><button type="button" class="equip-subtab-btn ${activeEquip === null ? "active" : ""}" onclick="selectEquipmentFilter(null)">Tous</button>${EQUIPMENT_CATEGORIES.map((eq) => `<button type="button" class="equip-subtab-btn ${activeEquip === eq ? "active" : ""}" onclick="selectEquipmentFilter('${escapeHtml(eq)}')">${escapeHtml(eq)}</button>`).join("")}</div><div class="muscle-dropdown-list no-scrollbar" id="muscleExoList">${listHtml}</div><div class="row-between" style="margin-top:12px;"><button type="button" class="btn-ghost btn-sm" onclick="closeMusclePickerModal()">Retour</button><button type="button" class="btn-primary btn-sm" onclick="confirmMusclePickedSession()">Enregistrer (${appState.calendarPickedExerciseIds.length})</button></div></div></div>`;
+      return `<div class="modal-backdrop modal-backdrop-top" onclick="closeMusclePickerModal()"><div class="modal-card modal-compact" onclick="event.stopPropagation()"><div class="row-between" style="margin-bottom:10px;"><h3 class="card-title">Groupes musculaires</h3><div class="row-flex"><button type="button" class="btn-ghost btn-sm" onclick="resetExercisesCatalog()">Reset exo</button><button type="button" class="btn-ghost btn-sm" onclick="closeMusclePickerModal()">✕</button></div></div><div class="muscle-tabs-wrap"><div class="muscle-tabs-h no-scrollbar" id="muscleTabsH" role="tablist">${muscles.map((muscle) => { const count = (grouped[muscle] || []).filter((ex) => appState.calendarPickedExerciseIds.includes(ex.id)).length; return `<button type="button" class="muscle-tab-btn ${muscle === currentMuscle ? "active" : ""}" onclick="selectMuscleTab('${escapeHtml(muscle)}')">${renderMusclePictogram(muscle)}<span>${escapeHtml(muscle)}${count ? ` (${count})` : ""}</span></button>`; }).join("")}</div></div><div class="equip-subtabs no-scrollbar" id="equipSubtabs" role="tablist"><button type="button" class="equip-subtab-btn ${activeEquip === null ? "active" : ""}" onclick="selectEquipmentFilter(null)">Tous</button>${EQUIPMENT_CATEGORIES.map((eq) => `<button type="button" class="equip-subtab-btn ${activeEquip === eq ? "active" : ""}" onclick="selectEquipmentFilter('${escapeHtml(eq)}')">${eq}</button>`).join("")}</div><div class="muscle-dropdown-list no-scrollbar" id="muscleExoList">${listHtml}</div><div class="row-between" style="margin-top:12px;"><button type="button" class="btn-ghost btn-sm" onclick="closeMusclePickerModal()">Retour</button><button type="button" class="btn-primary btn-sm" onclick="confirmMusclePickedSession()">Enregistrer (${appState.calendarPickedExerciseIds.length})</button></div></div></div>`;
     }
 
     function renderSleepPopupModal() {
@@ -838,7 +939,6 @@
     window.setLibSearch = (v) => { appState.libSearchQuery = v; updateExercicesListDom(); };
     window.setLibMuscleFilter = (m) => { appState.libMuscleFilter = m; render(true); };
     window.setLibEquipFilter = (eq) => { appState.libEquipFilter = eq; render(true); };
-    window.toggleLibArchived = () => { appState.libShowArchived = !appState.libShowArchived; render(true); };
     window.selectLibDraftMuscle = (m) => { appState.libDraftMuscle = m; render(true); };
     window.selectLibDraftEquip = (eq) => { appState.libDraftEquip = eq; render(true); };
     window.openExerciseDetail = (id) => { appState.libDetailExerciseId = id; appState.libConfirmDeleteId = null; render(true); };
@@ -846,6 +946,8 @@
     window.openExerciseEditor = (id) => {
       const existing = id ? (appState.exercises || []).find((e) => e.id === id) : null;
       const parts = existing ? parseNoteParts(existing.note) : { seat: "", pulley: "", free: "" };
+      appState.libDetailExerciseId = null;
+      appState.libConfirmDeleteId = null;
       appState.libEditingId = existing ? existing.id : null;
       appState.libDraftName = existing ? existing.name : "";
       appState.libDraftMuscle = existing ? existing.primaryMuscle : "Pectoraux";
@@ -868,17 +970,14 @@
         const exo = appState.exercises.find((e) => e.id === appState.libEditingId);
         if (exo) { exo.name = name; exo.primaryMuscle = appState.libDraftMuscle; exo.equipment = equip; exo.defaultRestSec = restSec; exo.note = note; }
       } else {
-        appState.exercises.push({ id: `ex-custom-${Date.now()}`, name, primaryMuscle: appState.libDraftMuscle, equipment: equip, defaultRestSec: restSec, note, isCustom: true, archived: false });
+        appState.exercises.push({ id: `ex-custom-${Date.now()}`, name, primaryMuscle: appState.libDraftMuscle, equipment: equip, defaultRestSec: restSec, note, isCustom: true });
       }
       appState.libEditorOpen = false; appState.libEditingId = null;
       persist(); render(true);
     };
-    window.askDeleteOrArchiveExercise = (id) => { appState.libConfirmDeleteId = id; render(true); };
-    window.confirmDeleteOrArchiveExercise = (id) => {
-      const used = isExerciseReferenced(id), exo = appState.exercises.find((e) => e.id === id);
-      if (!exo) return;
-      if (used || !exo.isCustom) exo.archived = true;
-      else appState.exercises = appState.exercises.filter((e) => e.id !== id);
+    window.askDeleteExercise = (id) => { appState.libConfirmDeleteId = id; render(true); };
+    window.confirmDeleteExercise = (id) => {
+      appState.exercises = (appState.exercises || []).filter((e) => e.id !== id);
       appState.libConfirmDeleteId = null; appState.libDetailExerciseId = null;
       persist(); render(true);
     };
