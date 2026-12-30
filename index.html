@@ -187,7 +187,6 @@
     .lib-exo-row:hover { border-color: var(--border-strong); }
     .lib-exo-row.archived { opacity: 0.58; }
     .lib-form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
-    .history-mini-item { display: flex; justify-content: space-between; gap: 8px; padding: 7px 10px; border-radius: 8px; background: var(--bg-surface-2); border: 1px solid var(--border); font-size: 12.5px; margin-bottom: 6px; }
 
     .row-flex { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     .row-between { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
@@ -221,7 +220,7 @@
     const DB_VERSION = 1;
     const STORE_NAME = "kv_store";
     const STATE_KEY = "app_state_v1";
-    const EQUIPMENT_CATEGORIES = ["Machine", "Poulie", "Barre", "Haltère"];
+    const EQUIPMENT_CATEGORIES = ["Machine", "Poulie", "Barre", "Haltère", "Poids de corps"];
     const MUSCLE_GROUPS = [
       "Pectoraux", "Dos", "Épaules", "Biceps", "Triceps",
       "Quadriceps", "Ischio-jambiers", "Fessiers", "Mollets", "Abdos"
@@ -307,6 +306,7 @@
     function inferEquipment(ex) {
       if (ex && EQUIPMENT_CATEGORIES.includes(ex.equipment)) return ex.equipment;
       const name = (ex?.name || "").toLowerCase();
+      if (name.includes("dips") || name.includes("tractions") || name.includes("pompes") || name.includes("suspendu")) return "Poids de corps";
       if (name.includes("poulie") || name.includes("vis-à-vis") || name.includes("tirage") || name.includes("face pull")) return "Poulie";
       if (name.includes("machine") || name.includes("convergent") || name.includes("butterfly") || name.includes("presse") || name.includes("hack") || name.includes("leg curl") || name.includes("leg extension") || name.includes("pupitre")) return "Machine";
       if (name.includes("haltère") || name.includes("haltères")) return "Haltère";
@@ -342,8 +342,8 @@
         { id: "ex-pec-ecarte-halteres", name: "Écarté couché haltères (Intérieur)", primaryMuscle: "Pectoraux", equipment: "Haltère", defaultRestSec: 90, note: "", isCustom: false, archived: false },
         { id: "ex-pec-ecarte-incline", name: "Écarté incliné haltères (Haut/Int.)", primaryMuscle: "Pectoraux", equipment: "Haltère", defaultRestSec: 90, note: "", isCustom: false, archived: false },
         { id: "ex-pec-pullover-haltere", name: "Pull-over haltère travers banc", primaryMuscle: "Pectoraux", equipment: "Haltère", defaultRestSec: 90, note: "", isCustom: false, archived: false },
-        { id: "ex-pec-dips", name: "Dips pectoraux lestés (Bas)", primaryMuscle: "Pectoraux", equipment: "Barre", defaultRestSec: 120, note: "", isCustom: false, archived: false },
-        { id: "ex-pec-pompes-lestees", name: "Pompes lestées", primaryMuscle: "Pectoraux", equipment: "Barre", defaultRestSec: 90, note: "", isCustom: false, archived: false },
+        { id: "ex-pec-dips", name: "Dips pectoraux lestés (Bas)", primaryMuscle: "Pectoraux", equipment: "Poids de corps", defaultRestSec: 120, note: "", isCustom: false, archived: false },
+        { id: "ex-pec-pompes-lestees", name: "Pompes lestées", primaryMuscle: "Pectoraux", equipment: "Poids de corps", defaultRestSec: 90, note: "", isCustom: false, archived: false },
         { id: "ex-dos-row-barre", name: "Rowing barre buste penché", primaryMuscle: "Dos", equipment: "Barre", defaultRestSec: 120, note: "", isCustom: false, archived: false },
         { id: "ex-dos-tbar", name: "Rowing T-Bar / Landmine", primaryMuscle: "Dos", equipment: "Barre", defaultRestSec: 120, note: "", isCustom: false, archived: false },
         { id: "ex-dos-sdt", name: "Soulevé de terre traditionnel", primaryMuscle: "Dos", equipment: "Barre", defaultRestSec: 180, note: "", isCustom: false, archived: false },
@@ -352,7 +352,7 @@
         { id: "ex-dos-tirage-horiz", name: "Tirage horizontal poulie", primaryMuscle: "Dos", equipment: "Poulie", defaultRestSec: 120, note: "", isCustom: false, archived: false },
         { id: "ex-dos-pullover", name: "Pull-over poulie haute", primaryMuscle: "Dos", equipment: "Poulie", defaultRestSec: 90, note: "", isCustom: false, archived: false },
         { id: "ex-dos-tirage-neutre", name: "Tirage vertical prise neutre", primaryMuscle: "Dos", equipment: "Poulie", defaultRestSec: 120, note: "", isCustom: false, archived: false },
-        { id: "ex-dos-tractions", name: "Tractions pronation", primaryMuscle: "Dos", equipment: "Barre", defaultRestSec: 150, note: "", isCustom: false, archived: false },
+        { id: "ex-dos-tractions", name: "Tractions pronation", primaryMuscle: "Dos", equipment: "Poids de corps", defaultRestSec: 150, note: "", isCustom: false, archived: false },
         { id: "ex-ep-militaire-barre", name: "Développé militaire barre", primaryMuscle: "Épaules", equipment: "Barre", defaultRestSec: 150, note: "", isCustom: false, archived: false },
         { id: "ex-ep-militaire-halteres", name: "Développé militaire haltères", primaryMuscle: "Épaules", equipment: "Haltère", defaultRestSec: 120, note: "", isCustom: false, archived: false },
         { id: "ex-ep-elev-lat", name: "Élévations latérales haltères", primaryMuscle: "Épaules", equipment: "Haltère", defaultRestSec: 90, note: "", isCustom: false, archived: false },
@@ -382,7 +382,7 @@
         { id: "ex-mollets-debout", name: "Extensions mollets machine", primaryMuscle: "Mollets", equipment: "Machine", defaultRestSec: 90, note: "", isCustom: false, archived: false },
         { id: "ex-mollets-assis", name: "Extensions mollets assis", primaryMuscle: "Mollets", equipment: "Machine", defaultRestSec: 75, note: "", isCustom: false, archived: false },
         { id: "ex-abdos-crunch", name: "Crunch poulie haute", primaryMuscle: "Abdos", equipment: "Poulie", defaultRestSec: 75, note: "", isCustom: false, archived: false },
-        { id: "ex-abdos-releve-jambes", name: "Relevé de jambes suspendu", primaryMuscle: "Abdos", equipment: "Barre", defaultRestSec: 75, note: "", isCustom: false, archived: false }
+        { id: "ex-abdos-releve-jambes", name: "Relevé de jambes suspendu", primaryMuscle: "Abdos", equipment: "Poids de corps", defaultRestSec: 75, note: "", isCustom: false, archived: false }
       ];
     }
 
@@ -528,35 +528,25 @@
     function resetAndStartRestTimerForExercise(exo) { const dur = getInitialRestForExercise(exo); if (exo) exo.initialRestSec = dur; const rt = appState.restTimer; rt.durationSec = dur; rt.running = true; rt.pausedRemainingSec = null; rt.endTimestamp = Date.now() + dur * 1000; rt.alertFired = false; appState.showRestEditor = false; }
     function resetRestTimerToInitial(exo) { const dur = getInitialRestForExercise(exo); if (exo) exo.initialRestSec = dur; const rt = appState.restTimer; rt.durationSec = dur; rt.pausedRemainingSec = null; rt.alertFired = false; rt.endTimestamp = rt.running ? Date.now() + dur * 1000 : null; appState.showRestEditor = false; }
 
-    function getExerciseStats(exerciseId) {
-      let sessionsCount = 0, lastDate = "", lastText = "", maxWeight = 0, maxWeightReps = 0;
-      const entries = [];
+    function isExerciseReferenced(exerciseId) {
+      const inHistory = (appState.history || []).some((h) => (h.exercises || []).some((e) => e.exerciseId === exerciseId));
+      const inPrograms = (appState.programs || []).some((p) => (p.sessions || []).some((s) => (s.items || []).some((it) => it.exerciseId === exerciseId)));
+      return inHistory || inPrograms;
+    }
+
+    function getLastPerformanceSummary(exerciseId) {
       for (let i = appState.history.length - 1; i >= 0; i--) {
         const sess = appState.history[i];
         const found = (sess.exercises || []).find((e) => e.exerciseId === exerciseId);
         if (found && Array.isArray(found.sets) && found.sets.length > 0) {
-          sessionsCount++;
           const validSets = found.sets.filter((s) => (Number(s.weight) || 0) > 0 || (Number(s.reps) || 0) > 0);
           const list = validSets.length ? validSets : found.sets;
-          const summary = list.slice(0, 4).map((s) => `${Number(s.weight) || 0}kg×${Number(s.reps) || 0}`).join(", ");
-          if (!lastText) { lastDate = sess.date; lastText = `${toShortDate(sess.date)} • ${summary}`; }
-          entries.push({ date: sess.date, sessionName: sess.sessionName, summary });
-          found.sets.forEach((s) => {
-            if (s.isWarmup) return;
-            const w = Number(s.weight) || 0, r = Number(s.reps) || 0;
-            if (w > maxWeight || (w === maxWeight && r > maxWeightReps)) { maxWeight = w; maxWeightReps = r; }
-          });
+          return { lastText: `${toShortDate(sess.date)} • ${list.slice(0, 3).map((s) => `${Number(s.weight) || 0}kg×${Number(s.reps) || 0}`).join(", ")}`, maxLabel: "" };
         }
       }
-      const inPrograms = (appState.programs || []).some((p) => (p.sessions || []).some((s) => (s.items || []).some((it) => it.exerciseId === exerciseId)));
-      return {
-        sessionsCount, isUsed: sessionsCount > 0 || inPrograms, lastDate, lastText, maxWeight,
-        maxLabel: maxWeight > 0 ? `🏆 1RM : ${maxWeight}kg${maxWeightReps ? `×${maxWeightReps}` : ""}` : "",
-        entries
-      };
+      return null;
     }
 
-    function getLastPerformanceSummary(exerciseId) { const st = getExerciseStats(exerciseId); return st.lastText ? { lastText: st.lastText, maxLabel: st.maxLabel } : null; }
     function getLastPerformanceForExercise(exerciseId) { for (let i = appState.history.length - 1; i >= 0; i--) { const found = (appState.history[i].exercises || []).find((e) => e.exerciseId === exerciseId); if (found && Array.isArray(found.sets) && found.sets.length > 0) return found.sets.map((s) => ({ isWarmup: Boolean(s.isWarmup), weight: Number(s.weight) || 0, reps: Number(s.reps) || 0 })); } return null; }
     function buildSetsForExercise(exerciseId, templateSets) { const prevSets = getLastPerformanceForExercise(exerciseId); if (Array.isArray(templateSets) && templateSets.length > 0) return templateSets.map((s, idx) => { const prev = prevSets?.[idx]; return { isWarmup: Boolean(s.isWarmup), weight: prev ? prev.weight : (s.weight ?? 0), reps: prev ? prev.reps : (s.reps ?? 8), completed: false }; }); if (prevSets?.length) return prevSets.map((s) => ({ isWarmup: s.isWarmup, weight: s.weight, reps: s.reps, completed: false })); return [{ isWarmup: false, weight: 0, reps: 0, completed: false }]; }
     function getAllProgramSessions() { const list = []; (appState.programs || []).forEach((p) => (p.sessions || []).forEach((s) => list.push({ ...s, programName: p.name }))); return list; }
@@ -653,7 +643,7 @@
         .filter((e) => appState.libMuscleFilter === "Tous" || e.primaryMuscle === appState.libMuscleFilter)
         .filter((e) => appState.libEquipFilter === "Tous" || inferEquipment(e) === appState.libEquipFilter)
         .filter((e) => !q || normalizeMuscleText(`${e.name} ${e.primaryMuscle} ${inferEquipment(e)} ${e.note || ""}`).includes(q))
-        .map((e) => ({ ...e, equipment: inferEquipment(e), stats: getExerciseStats(e.id) }))
+        .map((e) => ({ ...e, equipment: inferEquipment(e) }))
         .sort((a, b) => a.name.localeCompare(b.name, "fr"));
     }
 
@@ -661,8 +651,7 @@
       if (!filtered.length) return `<div class="muted" style="text-align:center;padding:16px 6px;">Aucun exercice trouvé.</div>`;
       return filtered.map((ex) => {
         const archBadge = ex.archived ? `<span class="badge badge-amber">Archivé</span>` : "";
-        const maxSpan = ex.stats.maxLabel ? ` • <span class="prev-perf-max">${escapeHtml(ex.stats.maxLabel)}</span>` : "";
-        return `<div class="lib-exo-row ${ex.archived ? "archived" : ""}" onclick="openExerciseDetail('${ex.id}')"><div class="muscle-exo-left">${renderMusclePictogram(ex.primaryMuscle)}<div><div class="cal-day-name">${escapeHtml(ex.name)} ${archBadge}</div><div class="muscle-exo-sub">${escapeHtml(ex.primaryMuscle)} • ${escapeHtml(ex.equipment)} • Repos ${ex.defaultRestSec || 120}s${maxSpan}</div></div></div><div class="row-flex" onclick="event.stopPropagation()"><button type="button" class="btn-ghost btn-sm" onclick="openExerciseEditor('${ex.id}')">Modifier</button></div></div>`;
+        return `<div class="lib-exo-row ${ex.archived ? "archived" : ""}" onclick="openExerciseDetail('${ex.id}')"><div class="muscle-exo-left">${renderMusclePictogram(ex.primaryMuscle)}<div><div class="cal-day-name">${escapeHtml(ex.name)} ${archBadge}</div><div class="muscle-exo-sub">${escapeHtml(ex.primaryMuscle)} • ${escapeHtml(ex.equipment)} • Repos ${ex.defaultRestSec || 120}s${ex.note ? ` • ${escapeHtml(ex.note)}` : ""}</div></div></div><div class="row-flex" onclick="event.stopPropagation()"><button type="button" class="btn-ghost btn-sm" onclick="openExerciseEditor('${ex.id}')">Modifier</button></div></div>`;
       }).join("");
     }
 
@@ -681,7 +670,7 @@
       const filtered = getFilteredExercisesList();
 
       const detailExo = appState.libDetailExerciseId ? (appState.exercises || []).find((e) => e.id === appState.libDetailExerciseId) : null;
-      const detailStats = detailExo ? getExerciseStats(detailExo.id) : null;
+      const detailUsed = detailExo ? isExerciseReferenced(detailExo.id) : false;
       const detailParts = detailExo ? parseNoteParts(detailExo.note) : { seat: "", pulley: "", free: "" };
 
       const editorModal = appState.libEditorOpen
@@ -689,10 +678,10 @@
         : "";
 
       const detailModal = detailExo
-        ? `<div class="modal-backdrop modal-backdrop-top" onclick="closeExerciseDetail()"><div class="modal-card modal-compact" onclick="event.stopPropagation()"><div class="row-between" style="margin-bottom:10px;"><div class="row-flex">${renderMusclePictogram(detailExo.primaryMuscle)}<div><h3 class="card-title">${escapeHtml(detailExo.name)}</h3><div class="dim">${escapeHtml(detailExo.primaryMuscle)} • ${escapeHtml(inferEquipment(detailExo))} • ${detailExo.defaultRestSec || 120}s</div></div></div><button type="button" class="btn-ghost btn-sm" onclick="closeExerciseDetail()">✕</button></div>${(detailParts.seat || detailParts.pulley || detailParts.free) ? `<div class="card card-compact" style="margin-bottom:10px;"><div class="dim">Réglages & note repère</div>${detailParts.seat ? `<div><strong>Siège :</strong> ${escapeHtml(detailParts.seat)}</div>` : ""}${detailParts.pulley ? `<div><strong>Poulie :</strong> ${escapeHtml(detailParts.pulley)}</div>` : ""}${detailParts.free ? `<div>${escapeHtml(detailParts.free)}</div>` : ""}</div>` : ""}<div class="grid-2" style="margin-bottom:10px;"><div class="stat-box"><div class="dim">Record</div><div class="stat-val" style="font-size:15px;">${detailStats.maxLabel || "—"}</div></div><div class="stat-box"><div class="dim">Séances</div><div class="stat-val" style="font-size:15px;">${detailStats.sessionsCount}</div></div></div><div style="margin-bottom:12px;"><div class="dim" style="margin-bottom:6px;">Dernières perfs</div>${detailStats.entries.length ? detailStats.entries.slice(0, 5).map((en) => `<div class="history-mini-item"><span>${toShortDate(en.date)} • ${escapeHtml(en.sessionName)}</span><strong>${escapeHtml(en.summary)}</strong></div>`).join("") : `<div class="muted">Aucune perf enregistrée.</div>`}</div><div class="row-between" style="gap:6px;"><button type="button" class="btn-primary btn-sm" onclick="useExerciseInWorkout('${detailExo.id}')">Utiliser en séance</button><button type="button" class="btn-ghost btn-sm" onclick="openExerciseEditor('${detailExo.id}')">Modifier</button>${appState.libConfirmDeleteId === detailExo.id ? `<button type="button" class="btn-danger btn-sm" onclick="confirmDeleteOrArchiveExercise('${detailExo.id}')">${detailStats.isUsed ? "Archiver" : "Confirmer"}</button>` : `<button type="button" class="btn-danger btn-sm" onclick="askDeleteOrArchiveExercise('${detailExo.id}')">${detailStats.isUsed ? "Archiver" : "Supprimer"}</button>`}</div></div></div>`
+        ? `<div class="modal-backdrop modal-backdrop-top" onclick="closeExerciseDetail()"><div class="modal-card modal-compact" onclick="event.stopPropagation()"><div class="row-between" style="margin-bottom:10px;"><div class="row-flex">${renderMusclePictogram(detailExo.primaryMuscle)}<div><h3 class="card-title">${escapeHtml(detailExo.name)}</h3><div class="dim">${escapeHtml(detailExo.primaryMuscle)} • ${escapeHtml(inferEquipment(detailExo))} • ${detailExo.defaultRestSec || 120}s</div></div></div><button type="button" class="btn-ghost btn-sm" onclick="closeExerciseDetail()">✕</button></div>${(detailParts.seat || detailParts.pulley || detailParts.free) ? `<div class="card card-compact" style="margin-bottom:12px;"><div class="dim">Réglages & note repère</div>${detailParts.seat ? `<div><strong>Siège :</strong> ${escapeHtml(detailParts.seat)}</div>` : ""}${detailParts.pulley ? `<div><strong>Poulie :</strong> ${escapeHtml(detailParts.pulley)}</div>` : ""}${detailParts.free ? `<div>${escapeHtml(detailParts.free)}</div>` : ""}</div>` : `<div class="muted" style="margin-bottom:12px;">Aucune note repère enregistrée.</div>`}<div class="row-between" style="gap:6px;"><button type="button" class="btn-primary btn-sm" onclick="useExerciseInWorkout('${detailExo.id}')">Ajouter en séance</button><button type="button" class="btn-ghost btn-sm" onclick="openExerciseEditor('${detailExo.id}')">Modifier</button>${appState.libConfirmDeleteId === detailExo.id ? `<button type="button" class="btn-danger btn-sm" onclick="confirmDeleteOrArchiveExercise('${detailExo.id}')">${detailUsed ? "Archiver" : "Confirmer"}</button>` : `<button type="button" class="btn-danger btn-sm" onclick="askDeleteOrArchiveExercise('${detailExo.id}')">${detailUsed ? "Archiver" : "Supprimer"}</button>`}</div></div></div>`
         : "";
 
-      return `<div class="card"><div class="row-between" style="margin-bottom:10px;"><div><h2 class="card-title">Exercices</h2><div class="dim" id="lib-count">${filtered.length} affiché${filtered.length > 1 ? "s" : ""} • ${activeList.length} actifs</div></div><button type="button" class="btn-primary btn-sm" onclick="openExerciseEditor(null)">+ Exercice</button></div><div style="margin-bottom:10px;"><input id="lib-search-input" type="text" placeholder="Rechercher un exercice, réglage, groupe..." value="${escapeHtml(appState.libSearchQuery)}" oninput="setLibSearch(this.value)" /></div><div class="equip-subtabs no-scrollbar" style="margin-bottom:6px;"><button type="button" class="equip-subtab-btn ${appState.libMuscleFilter === "Tous" ? "active" : ""}" onclick="setLibMuscleFilter('Tous')">Tous groupes</button>${muscles.map((m) => `<button type="button" class="equip-subtab-btn ${appState.libMuscleFilter === m ? "active" : ""}" onclick="setLibMuscleFilter('${escapeHtml(m)}')">${escapeHtml(m)}</button>`).join("")}</div><div class="row-between" style="margin-bottom:10px;"><div class="equip-subtabs no-scrollbar" style="margin-bottom:0;flex:1;"><button type="button" class="equip-subtab-btn ${appState.libEquipFilter === "Tous" ? "active" : ""}" onclick="setLibEquipFilter('Tous')">Tous</button>${EQUIPMENT_CATEGORIES.map((eq) => `<button type="button" class="equip-subtab-btn ${appState.libEquipFilter === eq ? "active" : ""}" onclick="setLibEquipFilter('${escapeHtml(eq)}')">${escapeHtml(eq)}</button>`).join("")}</div><button type="button" class="btn-ghost btn-sm" onclick="toggleLibArchived()">${appState.libShowArchived ? "Masquer archivés" : "Voir archivés"}</button></div><div id="lib-exo-list">${renderExerciseRowsHtml(filtered)}</div></div>${editorModal}${detailModal}`;
+      return `<div class="card"><div class="row-between" style="margin-bottom:10px;"><div><h2 class="card-title">Exercices</h2><div class="dim" id="lib-count">${filtered.length} affiché${filtered.length > 1 ? "s" : ""} • ${activeList.length} actifs</div></div><button type="button" class="btn-primary btn-sm" onclick="openExerciseEditor(null)">+ Exercice</button></div><div style="margin-bottom:10px;"><input id="lib-search-input" type="text" placeholder="Rechercher un exercice, réglage, groupe..." value="${escapeHtml(appState.libSearchQuery)}" oninput="setLibSearch(this.value)" /></div><div class="equip-subtabs no-scrollbar" id="libMuscleFilterBar" style="margin-bottom:6px;"><button type="button" class="equip-subtab-btn ${appState.libMuscleFilter === "Tous" ? "active" : ""}" onclick="setLibMuscleFilter('Tous')">Tous groupes</button>${muscles.map((m) => `<button type="button" class="equip-subtab-btn ${appState.libMuscleFilter === m ? "active" : ""}" onclick="setLibMuscleFilter('${escapeHtml(m)}')">${escapeHtml(m)}</button>`).join("")}</div><div class="row-between" style="margin-bottom:10px;"><div class="equip-subtabs no-scrollbar" id="libEquipFilterBar" style="margin-bottom:0;flex:1;"><button type="button" class="equip-subtab-btn ${appState.libEquipFilter === "Tous" ? "active" : ""}" onclick="setLibEquipFilter('Tous')">Tous</button>${EQUIPMENT_CATEGORIES.map((eq) => `<button type="button" class="equip-subtab-btn ${appState.libEquipFilter === eq ? "active" : ""}" onclick="setLibEquipFilter('${escapeHtml(eq)}')">${escapeHtml(eq)}</button>`).join("")}</div><button type="button" class="btn-ghost btn-sm" onclick="toggleLibArchived()">${appState.libShowArchived ? "Masquer archivés" : "Voir archivés"}</button></div><div id="lib-exo-list">${renderExerciseRowsHtml(filtered)}</div></div>${editorModal}${detailModal}`;
     }
 
     function renderCalendarStripBeforeWorkout() {
@@ -769,7 +758,7 @@
         const timeBlock = aw.hideTimer ? `<label class="time-field"><span>Temps</span><input type="text" inputmode="numeric" pattern="[0-9]*" value="${aw.manualDurationMin || ""}" onchange="appState.activeWorkout.manualDurationMin = Math.max(0, Number(String(this.value).replace(/[^0-9]/g, '')) || 0); persist();" /></label>` : `<span class="badge" id="workout-elapsed">${formatDuration(elapsedSec)}</span>`;
         const cancelBtn = appState.confirmCancelWorkout ? `<button type="button" class="btn-danger btn-sm" onclick="cancelActiveWorkoutConfirmed()">Confirmer</button>` : `<button type="button" class="btn-ghost btn-sm" style="color:#fca5a5;" onclick="setConfirmCancelWorkout(true)">Annuler</button>`;
         const exoRenameRow = appState.editingExerciseName ? `<div class="exo-rename-row"><input id="exercise-name-input" type="text" value="${escapeHtml(curExo.exerciseName)}" onkeydown="if(event.key==='Enter') saveExerciseNameEdit();" /><button type="button" class="btn-primary btn-sm" onclick="saveExerciseNameEdit()">OK</button><button type="button" class="btn-ghost btn-sm" onclick="cancelExerciseNameEdit()">✕</button></div>` : "";
-        const prevLine = prevSummary ? `<div class="prev-perf-line">Dernière fois : ${escapeHtml(prevSummary.lastText)}${prevSummary.maxLabel ? ` • <span class="prev-perf-max">${escapeHtml(prevSummary.maxLabel)}</span>` : ""}</div>` : "";
+        const prevLine = prevSummary ? `<div class="prev-perf-line">Dernière fois : ${escapeHtml(prevSummary.lastText)}</div>` : "";
         const setsHtml = sets.map((s, sIdx) => { const badge = s.isWarmup ? `<button type="button" class="set-type-toggle badge-amber" onclick="toggleSetWarmup(${sIdx})">É${++warmCount}</button>` : `<button type="button" class="set-type-toggle badge" onclick="toggleSetWarmup(${sIdx})">${++workCount}</button>`; const delBtn = sets.length > 1 ? `<button type="button" class="btn-ghost btn-sm" onclick="deleteSetAtIndex(${sIdx})">🗑</button>` : ""; return `<div class="set-card ${s.isWarmup ? "warmup" : ""} ${s.completed ? "completed" : ""} ${sIdx === nextIdx ? "next-target" : ""}"><div class="set-card-grid"><div>${badge}</div><div><span class="field-label-mini">KG</span><input id="set-weight-${sIdx}" type="text" inputmode="decimal" enterkeyhint="done" class="set-input-big" value="${s.weight}" ondblclick="resetAndFocusSetField(${sIdx}, 'weight')" onchange="updateSetField(${sIdx}, 'weight', this.value)" /></div><div><span class="field-label-mini">REPS</span><input id="set-reps-${sIdx}" type="text" inputmode="numeric" pattern="[0-9]*" enterkeyhint="done" class="set-input-big" value="${s.reps}" ondblclick="resetAndFocusSetField(${sIdx}, 'reps')" onchange="updateSetField(${sIdx}, 'reps', this.value)" /></div><div class="row-flex" style="gap:4px;margin-top:14px;"><button type="button" class="check-btn-lg ${s.completed ? "checked" : ""}" onclick="toggleSetCompleted(${sIdx})">✓</button>${delBtn}</div></div></div>`; }).join("");
         const nextExoBtn = isLast ? `<button type="button" class="btn-success" style="width:100%;min-height:44px;" onclick="finishActiveWorkout()">Terminer la séance</button>` : `<button type="button" class="btn-primary" style="width:100%;min-height:44px;" onclick="selectWorkoutExercise(${aw.currentExerciseIndex + 1})">Exercice suivant →</button>`;
         const exoCard = curExo ? `<div class="card"><div class="row-between" style="margin-bottom:8px;"><div class="row-flex">${renderMusclePictogram(curExo.primaryMuscle)}<div><h3 class="card-title" style="margin:0;">${escapeHtml(curExo.exerciseName)}</h3>${prevLine}</div></div><div class="row-flex"><button type="button" class="btn-ghost btn-sm" onclick="startExerciseNameEdit()">Renommer</button><button type="button" class="btn-ghost btn-sm" onclick="openMusclePickerForActiveWorkout()">+ Exo</button></div></div>${exoRenameRow}<input type="text" class="exo-note-input" placeholder="Note courte (banc, coude, réglage...)" value="${escapeHtml(curExo.note || "")}" onchange="updateExerciseNote(this.value)" /><div class="sets-summary-bar"><span><strong>${sets.length - doneCount}</strong> série${sets.length - doneCount > 1 ? "s" : ""} restante${sets.length - doneCount > 1 ? "s" : ""} (${doneCount}/${sets.length})</span><span class="dim">${nextIdx !== -1 ? `Dernière à valider : #${nextIdx + 1} (${sets[nextIdx].weight || 0}kg×${sets[nextIdx].reps || 0})` : "Toutes validées"}</span></div>${setsHtml}<div class="grid-3" style="margin-top:10px;"><button type="button" class="btn-ghost" onclick="addSetToCurrentExercise(false)">+ Série travail</button><button type="button" class="btn-ghost" onclick="copyLastSetToCurrentExercise()">Copier dernière</button><button type="button" class="btn-ghost" onclick="addSetToCurrentExercise(true)">+ Échauffement</button></div><div style="margin-top:8px;">${nextExoBtn}</div></div>${renderFloatingTimerBar(curExo)}` : "";
@@ -787,7 +776,7 @@
 
     function bindDragScroll() {
       const attach = (el, speed = 1.4) => { if (!el || el.dataset.dragBound === "1") return; el.dataset.dragBound = "1"; let isDown = false, startX = 0, scrollLeft = 0, moved = false; el.addEventListener("mousedown", (e) => { isDown = true; moved = false; el.classList.add("dragging"); startX = e.pageX - el.offsetLeft; scrollLeft = el.scrollLeft; }); window.addEventListener("mouseup", () => { isDown = false; el.classList.remove("dragging"); }); el.addEventListener("mousemove", (e) => { if (!isDown) return; const x = e.pageX - el.offsetLeft; if (Math.abs(x - startX) > 4) moved = true; el.scrollLeft = scrollLeft - (x - startX) * speed; }); el.addEventListener("click", (e) => { if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; } }, true); };
-      attach(document.getElementById("muscleTabsH"), 1.4); attach(document.getElementById("equipSubtabs"), 1.3); attach(document.getElementById("libMuscleTabsH"), 1.4); attach(document.getElementById("libEquipTabs"), 1.3); attach(document.getElementById("exoPillBar"), 1.35); attach(document.getElementById("stripCalScroll"), 1.2);
+      attach(document.getElementById("muscleTabsH"), 1.4); attach(document.getElementById("equipSubtabs"), 1.3); attach(document.getElementById("libMuscleTabsH"), 1.4); attach(document.getElementById("libEquipTabs"), 1.3); attach(document.getElementById("libMuscleFilterBar"), 1.35); attach(document.getElementById("libEquipFilterBar"), 1.35); attach(document.getElementById("exoPillBar"), 1.35); attach(document.getElementById("stripCalScroll"), 1.2);
     }
 
     function updateFloatingTimerVisibility() { const topClock = document.getElementById("restClockTop"), bar = document.getElementById("floatingTimerBar"); if (!bar) return; if (!topClock) { isRestClockVisible = true; bar.classList.remove("visible"); return; } const rect = topClock.getBoundingClientRect(), visible = rect.bottom > 0 && rect.top < (window.innerHeight - 68 - 76); isRestClockVisible = visible; bar.classList.toggle("visible", !visible); }
@@ -795,10 +784,33 @@
     function centerCalendarOnSelectedDay() { const calEl = document.getElementById("stripCalScroll"); if (!calEl) return; const activePill = calEl.querySelector(`.day-pill[data-iso="${appState.selectedCalendarDate || toIsoDate()}"]`); if (!activePill) return; calEl.scrollLeft = Math.max(0, calEl.scrollLeft + ((activePill.getBoundingClientRect().left - calEl.getBoundingClientRect().left) - (calEl.clientWidth - activePill.getBoundingClientRect().width) / 2)); }
     function centerActiveExercisePill() { const bar = document.getElementById("exoPillBar"), aw = appState.activeWorkout; if (!bar || !aw) return; const pill = bar.querySelector(`.exo-pill[data-exo-idx="${aw.currentExerciseIndex}"]`); if (!pill) return; bar.scrollLeft = Math.max(0, bar.scrollLeft + ((pill.getBoundingClientRect().left - bar.getBoundingClientRect().left) - (bar.clientWidth - pill.getBoundingClientRect().width) / 2)); }
 
-    function render(preservePickerScroll = false) {
-      const prevTabsScroll = preservePickerScroll ? (document.getElementById("muscleTabsH")?.scrollLeft || 0) : 0;
-      const prevEquipScroll = preservePickerScroll ? (document.getElementById("equipSubtabs")?.scrollLeft || 0) : 0;
-      const prevListScroll = preservePickerScroll ? (document.getElementById("muscleExoList")?.scrollTop || 0) : 0;
+    function captureScrollSnapshot() {
+      return {
+        muscleTabsH: document.getElementById("muscleTabsH")?.scrollLeft || 0,
+        equipSubtabs: document.getElementById("equipSubtabs")?.scrollLeft || 0,
+        muscleExoList: document.getElementById("muscleExoList")?.scrollTop || 0,
+        libMuscleTabsH: document.getElementById("libMuscleTabsH")?.scrollLeft || 0,
+        libEquipTabs: document.getElementById("libEquipTabs")?.scrollLeft || 0,
+        libMuscleFilterBar: document.getElementById("libMuscleFilterBar")?.scrollLeft || 0,
+        libEquipFilterBar: document.getElementById("libEquipFilterBar")?.scrollLeft || 0
+      };
+    }
+
+    function restoreScrollSnapshot(snap) {
+      if (!snap) return;
+      const setH = (id, v) => { const el = document.getElementById(id); if (el) el.scrollLeft = v; };
+      const setT = (id, v) => { const el = document.getElementById(id); if (el) el.scrollTop = v; };
+      setH("muscleTabsH", snap.muscleTabsH);
+      setH("equipSubtabs", snap.equipSubtabs);
+      setT("muscleExoList", snap.muscleExoList);
+      setH("libMuscleTabsH", snap.libMuscleTabsH);
+      setH("libEquipTabs", snap.libEquipTabs);
+      setH("libMuscleFilterBar", snap.libMuscleFilterBar);
+      setH("libEquipFilterBar", snap.libEquipFilterBar);
+    }
+
+    function render(preserveScroll = false) {
+      const snap = preserveScroll ? captureScrollSnapshot() : null;
       const prevCalScroll = needsCenterTodayOnNextRender ? undefined : document.getElementById("stripCalScroll")?.scrollLeft;
 
       let tabContent = "";
@@ -814,7 +826,7 @@
       const calEl = document.getElementById("stripCalScroll");
       if (calEl) { if (typeof prevCalScroll === "number") calEl.scrollLeft = prevCalScroll; else { needsCenterTodayOnNextRender = false; requestAnimationFrame(() => requestAnimationFrame(() => centerCalendarOnSelectedDay())); } }
       if (appState.activeWorkout) requestAnimationFrame(() => centerActiveExercisePill());
-      if (preservePickerScroll) { const tabsEl = document.getElementById("muscleTabsH"), equipEl = document.getElementById("equipSubtabs"), listEl = document.getElementById("muscleExoList"); if (tabsEl) tabsEl.scrollLeft = prevTabsScroll; if (equipEl) equipEl.scrollLeft = prevEquipScroll; if (listEl) listEl.scrollTop = prevListScroll; }
+      if (snap) requestAnimationFrame(() => restoreScrollSnapshot(snap));
     }
 
     window.addEventListener("scroll", updateFloatingTimerVisibility, { passive: true });
@@ -824,13 +836,13 @@
     window.addEventListener("load", () => { appState.selectedCalendarDate = null; requestAnimationFrame(() => requestAnimationFrame(() => centerCalendarOnSelectedDay())); });
 
     window.setLibSearch = (v) => { appState.libSearchQuery = v; updateExercicesListDom(); };
-    window.setLibMuscleFilter = (m) => { appState.libMuscleFilter = m; render(); };
-    window.setLibEquipFilter = (eq) => { appState.libEquipFilter = eq; render(); };
-    window.toggleLibArchived = () => { appState.libShowArchived = !appState.libShowArchived; render(); };
-    window.selectLibDraftMuscle = (m) => { appState.libDraftMuscle = m; render(); };
-    window.selectLibDraftEquip = (eq) => { appState.libDraftEquip = eq; render(); };
-    window.openExerciseDetail = (id) => { appState.libDetailExerciseId = id; appState.libConfirmDeleteId = null; render(); };
-    window.closeExerciseDetail = () => { appState.libDetailExerciseId = null; appState.libConfirmDeleteId = null; render(); };
+    window.setLibMuscleFilter = (m) => { appState.libMuscleFilter = m; render(true); };
+    window.setLibEquipFilter = (eq) => { appState.libEquipFilter = eq; render(true); };
+    window.toggleLibArchived = () => { appState.libShowArchived = !appState.libShowArchived; render(true); };
+    window.selectLibDraftMuscle = (m) => { appState.libDraftMuscle = m; render(true); };
+    window.selectLibDraftEquip = (eq) => { appState.libDraftEquip = eq; render(true); };
+    window.openExerciseDetail = (id) => { appState.libDetailExerciseId = id; appState.libConfirmDeleteId = null; render(true); };
+    window.closeExerciseDetail = () => { appState.libDetailExerciseId = null; appState.libConfirmDeleteId = null; render(true); };
     window.openExerciseEditor = (id) => {
       const existing = id ? (appState.exercises || []).find((e) => e.id === id) : null;
       const parts = existing ? parseNoteParts(existing.note) : { seat: "", pulley: "", free: "" };
@@ -843,9 +855,9 @@
       appState.libDraftPulley = parts.pulley;
       appState.libDraftNote = parts.free;
       appState.libEditorOpen = true;
-      render();
+      render(true);
     };
-    window.closeExerciseEditor = () => { appState.libEditorOpen = false; appState.libEditingId = null; render(); };
+    window.closeExerciseEditor = () => { appState.libEditorOpen = false; appState.libEditingId = null; render(true); };
     window.saveExerciseEditor = () => {
       const name = String(appState.libDraftName || "").trim();
       if (!name) return;
@@ -859,16 +871,16 @@
         appState.exercises.push({ id: `ex-custom-${Date.now()}`, name, primaryMuscle: appState.libDraftMuscle, equipment: equip, defaultRestSec: restSec, note, isCustom: true, archived: false });
       }
       appState.libEditorOpen = false; appState.libEditingId = null;
-      persist(); render();
+      persist(); render(true);
     };
-    window.askDeleteOrArchiveExercise = (id) => { appState.libConfirmDeleteId = id; render(); };
+    window.askDeleteOrArchiveExercise = (id) => { appState.libConfirmDeleteId = id; render(true); };
     window.confirmDeleteOrArchiveExercise = (id) => {
-      const stats = getExerciseStats(id), exo = appState.exercises.find((e) => e.id === id);
+      const used = isExerciseReferenced(id), exo = appState.exercises.find((e) => e.id === id);
       if (!exo) return;
-      if (stats.isUsed || !exo.isCustom) exo.archived = true;
+      if (used || !exo.isCustom) exo.archived = true;
       else appState.exercises = appState.exercises.filter((e) => e.id !== id);
       appState.libConfirmDeleteId = null; appState.libDetailExerciseId = null;
-      persist(); render();
+      persist(); render(true);
     };
     window.useExerciseInWorkout = (exerciseId) => {
       const exo = appState.exercises.find((e) => e.id === exerciseId);
